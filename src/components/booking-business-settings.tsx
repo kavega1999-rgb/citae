@@ -6,8 +6,8 @@ import type { Database } from "@/integrations/supabase/types";
 
 type SettingsRow = Database["public"]["Functions"]["get_public_booking_settings"]["Returns"][number];
 type PaymentField = "payment_instructions" | "nequi_number" | "daviplata_number" | "bank_name" | "account_type" | "account_number" | "account_holder";
-export type PublicBookingSettings = Omit<SettingsRow, PaymentField> & {
-  [K in PaymentField]: string | null;
+export type PublicBookingSettings = Omit<SettingsRow, PaymentField | "contact_whatsapp"> & {
+  [K in PaymentField | "contact_whatsapp"]: string | null;
 };
 
 export async function fetchPublicBookingSettings(slug?: string): Promise<PublicBookingSettings | null> {

@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 export type SettingsValues = {
   business_name: string; timezone: string; currency: 'COP'; requires_deposit: boolean; deposit_percentage: number;
-  buffer_minutes: number; hold_minutes: number; cancellation_policy: string | null; payment_instructions: string | null;
+  buffer_minutes: number; hold_minutes: number; cancellation_policy: string | null; contact_whatsapp: string | null; payment_instructions: string | null;
   nequi_number: string | null; daviplata_number: string | null; bank_name: string | null; account_type: string | null; account_number: string | null; account_holder: string | null;
 };
 type Row = Partial<Omit<SettingsValues, 'currency'>> & { id?: string; currency?: string };
@@ -28,7 +28,7 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
     void onSave(row?.id, {
       business_name: String(f.get('business_name')).trim(), timezone: String(f.get('timezone')), currency: 'COP', requires_deposit: deposit,
       deposit_percentage: deposit ? Number(f.get('deposit_percentage')) : (row?.deposit_percentage ?? 30), hold_minutes: deposit ? Number(f.get('hold_minutes')) : (row?.hold_minutes ?? 60),
-      buffer_minutes: Number(f.get('buffer_minutes')), cancellation_policy: txt(f.get('cancellation_policy')),
+      buffer_minutes: Number(f.get('buffer_minutes')), contact_whatsapp: txt(f.get('contact_whatsapp')), cancellation_policy: txt(f.get('cancellation_policy')),
       payment_instructions: deposit ? txt(f.get('payment_instructions')) : row?.payment_instructions ?? null,
       nequi_number: deposit ? txt(f.get('nequi_number')) : row?.nequi_number ?? null, daviplata_number: deposit ? txt(f.get('daviplata_number')) : row?.daviplata_number ?? null,
       bank_name: deposit ? txt(f.get('bank_name')) : row?.bank_name ?? null, account_type: deposit ? txt(f.get('account_type')) : row?.account_type ?? null,
@@ -38,6 +38,7 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
     <h2 className="font-display text-2xl">Configuración del negocio</h2>
     <Block title="Datos generales" hint="Así te ven tus clientes al reservar.">
       <Field label="Nombre del negocio" wide><Input name="business_name" required maxLength={150} defaultValue={row?.business_name ?? ''} /></Field>
+      <Field label="WhatsApp del negocio (opcional)" wide><Input name="contact_whatsapp" type="tel" inputMode="tel" minLength={7} maxLength={30} pattern="[+0-9 ().\-]+" title="Solo números, espacios y el signo +" defaultValue={row?.contact_whatsapp ?? ''} placeholder="Ej.: 300 123 4567" /><span className="mt-1.5 block text-xs text-muted-foreground">Tus clientes verán un botón para escribirte desde la página de reservas.</span></Field>
       <Field label="Zona horaria"><select name="timezone" defaultValue={row?.timezone ?? 'America/Bogota'} className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">{[...new Set([row?.timezone ?? 'America/Bogota', ...ZONES])].map(z => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}</select></Field>
       <Field label="Moneda"><Input value="COP · Peso colombiano" disabled readOnly /></Field>
     </Block>
@@ -64,6 +65,6 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
       <Field label="Titular"><Input name="account_holder" defaultValue={row?.account_holder ?? ''} /></Field>
       <Field label="Instrucciones de pago" wide><Textarea name="payment_instructions" defaultValue={row?.payment_instructions ?? ''} /></Field>
     </Block>}
-    <div className="sticky bottom-0 flex justify-end border-t border-border bg-background py-4"><Button type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar configuración'}</Button></div>
+    <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex lg:bottom-0 justify-end border-t border-border bg-background py-4"><Button type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar configuración'}</Button></div>
   </form>;
 }

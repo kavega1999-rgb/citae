@@ -5,7 +5,8 @@
 - [x] Client booking: progress bar, month calendar with availability dots, time chips, name + WhatsApp only, copy payment details, add to calendar. 75 tests pass.
 - [x] Owner: whole-week schedule editor (templates, copy to days, daily break), close the rest of today, next appointment card, approve deposits from the appointment card, share link by WhatsApp and QR.
 - [ ] Verify the signed-in owner screens (week editor, quick close, QR, next appointment) in the live UI: no test owner session available.
-- [ ] Not built yet: "any available professional" option and a "chat with the business" button for clients (no public business phone exists).
+- [x] "Cualquiera disponible" professional option, business WhatsApp field with a client "Escribir al negocio" button, and owner navigation as four sections with a phone bottom bar. 79 tests pass; navigation checked at 393 and 1280 px.
+- [ ] Verify "Cualquiera disponible" against a real business with two professionals and services: none exists in the database yet.
 
 ## Professional scheduling
 - [x] Make professional weekly hours authoritative, with business hours as fallback for professionals without their own schedule.

@@ -354,6 +354,7 @@ export type Database = {
           business_id: string
           business_name: string
           cancellation_policy: string | null
+          contact_whatsapp: string | null
           created_at: string
           currency: string
           daviplata_number: string | null
@@ -377,6 +378,7 @@ export type Database = {
           business_id?: string
           business_name?: string
           cancellation_policy?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           currency?: string
           daviplata_number?: string | null
@@ -399,6 +401,7 @@ export type Database = {
           business_id?: string
           business_name?: string
           cancellation_policy?: string | null
+          contact_whatsapp?: string | null
           created_at?: string
           currency?: string
           daviplata_number?: string | null
@@ -947,6 +950,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      get_any_professional_slots: {
+        Args: {
+          p_business_slug?: string
+          p_date: string
+          p_service_ids: string[]
+        }
+        Returns: {
+          professional_id: string
+          slot_end: string
+          slot_start: string
+          total_amount: number
+          total_duration_minutes: number
+        }[]
+      }
       get_available_slots: {
         Args: {
           p_business_slug?: string
@@ -988,6 +1005,7 @@ export type Database = {
           buffer_minutes: number
           business_name: string
           cancellation_policy: string
+          contact_whatsapp: string
           currency: string
           daviplata_number: string
           deposit_percentage: number

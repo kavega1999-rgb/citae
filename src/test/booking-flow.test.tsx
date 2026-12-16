@@ -11,10 +11,36 @@ afterEach(()=>{cleanup();vi.clearAllMocks();localStorage.clear();});
 const dayButtons=()=>within(screen.getByRole('group',{name:'Fecha'})).getAllByRole('button').filter(b=>b.hasAttribute('aria-pressed')) as HTMLButtonElement[];
 const pickDay=async()=>{await waitFor(()=>expect(dayButtons().some(b=>!b.disabled)).toBe(true));const day=dayButtons().find(b=>!b.disabled);if(!day)throw new Error('no day');fireEvent.click(day);};
 const slotCalls=()=>vi.mocked(supabase.rpc).mock.calls.filter(([name])=>name==='get_available_slots');
-const settings={business_name:'Test only',timezone:'America/Bogota',currency:'COP',deposit_percentage:30,buffer_minutes:15,hold_minutes:60,payment_instructions:null,nequi_number:'test',daviplata_number:null,bank_name:null,account_type:null,account_number:null,account_holder:null,requires_deposit:true,cancellation_policy:''};
+const settings={business_name:'Test only',timezone:'America/Bogota',currency:'COP',deposit_percentage:30,buffer_minutes:15,hold_minutes:60,payment_instructions:null,nequi_number:'test',daviplata_number:null,bank_name:null,account_type:null,account_number:null,account_holder:null,requires_deposit:true,cancellation_policy:'',contact_whatsapp:null};
 const slot={slot_start:'2026-11-12T14:00:00Z',slot_end:'2026-11-12T14:45:00Z',total_amount:25000,total_duration_minutes:45};
 function mockRpc(pros:unknown[],created?:unknown){vi.mocked(supabase.rpc).mockImplementation(((name:string)=>Promise.resolve({data:name==='get_public_professionals'?pros:name==='get_available_slots'?[slot]:[created],error:null})) as never);}
 describe('booking flow',()=>{
+ it('books with the professional assigned to the chosen time when the client picks any available',async()=>{
+  const created={appointment_id:'test-id',payment_id:'p',payment_amount:7500,total_amount:25000,payment_deadline_at:'2026-11-12T15:00:00Z',access_token:'a'.repeat(64)};
+  const pros=[{id:'pro-1',full_name:'Profesional de prueba',specialty:null,photo_path:null,display_order:0},{id:'pro-2',full_name:'Otra persona',specialty:null,photo_path:null,display_order:1}];
+  vi.mocked(supabase.rpc).mockImplementation(((name:string)=>Promise.resolve({data:name==='get_public_professionals'?pros:name==='get_any_professional_slots'?[{...slot,professional_id:'pro-2'}]:[created],error:null})) as never);
+  const onCreated=vi.fn(),client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+  const props={slug:'consultorio',ids:['real-service-id'],settings,onBack:vi.fn(),onCreated,onTime:vi.fn()};
+  const view=render(<QueryClientProvider client={client}><BookingSteps stage="date" {...props}/></QueryClientProvider>);
+  fireEvent.click(await screen.findByRole('button',{name:/Cualquiera disponible/}));
+  await pickDay();
+  fireEvent.click(await screen.findByRole('button',{name:/9:00/}));
+  expect(slotCalls()).toHaveLength(0);
+  view.rerender(<QueryClientProvider client={client}><BookingSteps stage="details" {...props}/></QueryClientProvider>);
+  fireEvent.change(screen.getByLabelText('Nombre completo'),{target:{value:'Test client'}});
+  fireEvent.change(screen.getByLabelText('WhatsApp'),{target:{value:'test-phone'}});
+  fireEvent.click(screen.getByRole('radio',{name:'Nequi'}));
+  fireEvent.submit(screen.getByRole('button',{name:'Crear reserva'}).closest('form') as HTMLFormElement);
+  await waitFor(()=>expect(onCreated).toHaveBeenCalledWith(created));
+  expect(supabase.rpc).toHaveBeenLastCalledWith('create_public_appointment_v2',expect.objectContaining({p_professional_id:'pro-2'}));
+ });
+ it('does not offer any available when only one professional performs the services',async()=>{
+  mockRpc([{id:'pro-1',full_name:'Profesional de prueba',specialty:null,photo_path:null,display_order:0}]);
+  const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+  render(<QueryClientProvider client={client}><BookingSteps slug="consultorio" stage="date" ids={['s']} settings={settings} onBack={vi.fn()} onCreated={vi.fn()} onTime={vi.fn()}/></QueryClientProvider>);
+  await screen.findByRole('button',{name:/Profesional de prueba/});
+  expect(screen.queryByRole('button',{name:/Cualquiera disponible/})).toBeNull();
+ });
  it('does not request availability when active professionals cannot perform the selected services',async()=>{
   vi.mocked(supabase.rpc).mockImplementation(((name:string,args:Record<string,unknown>)=>Promise.resolve({data:name==='get_public_professionals'&&!args['p_service_ids']?[{id:'pro-1',full_name:'Professional',photo_path:null}]:[],error:null})) as never);
   const client=new QueryClient({defaultOptions:{queries:{retry:false}}});

@@ -45,7 +45,7 @@ use the editor.
 - Resolve public booking data by the business slug through existing RPCs; retain the legacy pilot default and scope query/storage keys by business to prevent mixed catalogs or recovered appointments.
 - Generate direct WhatsApp confirmations from confirmed appointments with approved deposits (or no deposit rows when the business disables deposits), using a shared browser-safe formatter and an editable per-send dialog; never treat opening WhatsApp as delivery or prefill access tokens, internal notes or payment identifiers.
 - Keep admin reads and mutations in authenticated server functions, checking the tenant-aware is_admin RPC and retaining user-scoped RLS; profiles.role is not an authorization source.
-- Use only create_public_appointment_v2 for public creation and get_available_slots for availability, passing the chosen professional when the business has active professionals; the RPCs remain authoritative for prices, scheduling and per-professional overlap.
+- Use only create_public_appointment_v2 for public creation and get_available_slots for availability, passing the chosen professional when the business has active professionals; the "any available" choice reads get_any_professional_slots instead (same per-day cache key) and books with the professional that RPC assigned to the chosen time; the RPCs remain authoritative for prices, scheduling and per-professional overlap.
 - Public booking lives only at /agenda/$slug; business colors apply as CSS variables on that page and, while the owner is signed in, on the admin panel; the CITAE wordmark and name stay.
 - Business logos and professional photos live in the private business-media bucket under a business-id folder, uploaded via signed URLs from owner server functions and displayed through short-lived signed URLs.
 - Issue signed proof uploads only after validating the reservation token, status and deadline, and restrict paths to that reservation; the existing private bucket has no public insert policy.
@@ -54,5 +54,7 @@ use the editor.
 - New-booking alerts use Web Push: a messaging-only public/push-sw.js (no caching), owner devices in push_subscriptions, and a public notifyNewBooking server fn authorized by the reservation token; why: workers-safe, no per-message cost.
 - Weekly hours are edited as a whole week (templates, copy-to-days, shared break) through pure helpers in scheduling-utils; saving adds new ranges before removing old ones so a failed save never empties a schedule.
 - The public calendar reads one get_available_slots query per visible day, sharing its cache key with the chosen day; never add a second query for the selected date (it refetches rejected days).
+- The admin shell groups its views into a few sections (bottom tab bar on phones, sidebar on desktop) with in-page tabs for the views of a section; add a view to an existing section in citae-shell rather than as a new top-level item; why: phone-first navigation the owner asked for.
+- Anything pinned to the bottom of an admin page on phones sits above the tab bar.
 - Client name and phone may be remembered in localStorage for prefill; reservation tokens never go there, into calendar links or into share links.
 

@@ -1,20 +1,21 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowUpRight, CalendarDays, CalendarCheck2, CreditCard, LayoutDashboard, Menu, Settings2, Sparkles, Users, X, Store } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Home, Store, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminContent } from "@/features/admin/admin-content";
 
-const navigation = [
-  { label: "Resumen", to: "/", icon: LayoutDashboard },
-  { label: "Reservas", to: "/reservas", icon: CalendarCheck2 },
-  { label: "Calendario", to: "/calendario", icon: CalendarDays },
-  { label: "Clientes", to: "/clientes", icon: Users },
-  { label: "Servicios", to: "/servicios", icon: Sparkles },
-  { label: "Pagos", to: "/pagos", icon: CreditCard },
-  { label: "Configuración", title: "Negocio", to: "/configuracion", icon: Settings2 },
+export type AdminView = "Resumen" | "Reservas" | "Calendario" | "Clientes" | "Servicios" | "Pagos" | "Configuración";
+
+// Four sections, as in a phone tab bar; related panels share a section and switch with tabs inside it.
+const sections = [
+  { label: "Inicio", to: "/", icon: Home, hint: "Una mirada a la actividad de tu negocio.", tabs: [{ label: "Resumen", to: "/", view: "Resumen" }] },
+  { label: "Agenda", to: "/reservas", icon: CalendarDays, hint: "Tus reservas, el calendario y los pagos.", tabs: [{ label: "Reservas", to: "/reservas", view: "Reservas" }, { label: "Calendario", to: "/calendario", view: "Calendario" }, { label: "Pagos", to: "/pagos", view: "Pagos" }] },
+  { label: "Clientes", to: "/clientes", icon: Users, hint: "Las personas que han reservado contigo.", tabs: [{ label: "Clientes", to: "/clientes", view: "Clientes" }] },
+  { label: "Negocio", to: "/configuracion", icon: Store, hint: "Tus datos, servicios, profesionales y horarios.", tabs: [{ label: "Ajustes", to: "/configuracion", view: "Configuración" }, { label: "Servicios", to: "/servicios", view: "Servicios" }] },
 ] as const;
 
-export type AdminView = "Resumen" | "Reservas" | "Calendario" | "Clientes" | "Servicios" | "Pagos" | "Configuración";
+export function sectionOf(view: AdminView) {
+  return sections.find((s) => s.tabs.some((t) => t.view === view)) ?? sections[0];
+}
 
 export function pageHead(title: string, description: string) {
   return { meta: [{ title: `${title} · CITAE` }, { name: "description", content: description }, { property: "og:title", content: `${title} · CITAE` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
@@ -23,25 +24,25 @@ export function pageHead(title: string, description: string) {
 export function Wordmark({ small = false }: { small?: boolean }) { return <span className={`font-display font-semibold leading-none ${small ? "text-base text-foreground" : "text-[26px]"}`}>CITAE<span className="text-gold">.</span></span>; }
 
 export function AdminPage({ view = "Resumen" }: { view?: AdminView }) {
-  const [open, setOpen] = useState(false);
-  const shown = view === "Configuración" ? "Negocio" : view;
+  const current = sectionOf(view);
   return <div className="min-h-screen bg-background font-sans">
-    {open && <div className="fixed inset-0 z-30 bg-foreground/20 lg:hidden" onClick={() => setOpen(false)} />}
-    <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-sidebar px-5 py-7 transition-transform lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
-      <div className="flex items-center justify-between"><Link to="/" aria-label="CITAE, resumen"><Wordmark /></Link><Button variant="ghost" size="icon" aria-label="Cerrar menú" className="lg:hidden" onClick={() => setOpen(false)}><X /></Button></div>
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-sidebar px-5 py-7 lg:flex">
+      <Link to="/" aria-label="CITAE, inicio"><Wordmark /></Link>
       <p className="mt-2 text-[11px] text-muted-foreground">Tu tiempo, mejor organizado.</p>
-      <div className="mb-6 mt-8 flex items-center gap-3 border-y border-border py-4"><span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-secondary"><Store size={17} strokeWidth={1.5} /></span><div><p className="text-sm font-medium">Tu negocio</p><p className="mt-0.5 text-[11px] text-muted-foreground">Espacio de administración</p></div></div>
-      <p className="mb-3 text-[10px] uppercase text-muted-foreground">Organización</p>
-      <nav className="space-y-1">{navigation.map(({ label, to, icon: Icon, ...item }) => <Button key={to} asChild variant="ghost" className={`h-12 w-full justify-start px-3 font-medium ${view === label ? "bg-accent text-primary" : "text-muted-foreground"}`}><Link to={to} onClick={() => setOpen(false)} aria-current={view === label ? "page" : undefined}><Icon strokeWidth={1.5} /><span>{"title" in item ? item.title : label}</span>{view === label && <span className="ml-auto size-1.5 rounded-full bg-primary" />}</Link></Button>)}</nav>
+      <nav aria-label="Secciones" className="mt-8 space-y-1">{sections.map(({ label, to, icon: Icon }) => { const active = label === current.label; return <Button key={to} asChild variant="ghost" className={`h-12 w-full justify-start px-3 font-medium ${active ? "bg-accent text-primary" : "text-muted-foreground"}`}><Link to={to} aria-current={active ? "page" : undefined}><Icon strokeWidth={1.5} /><span>{label}</span>{active && <span className="ml-auto size-1.5 rounded-full bg-primary" />}</Link></Button>; })}</nav>
       <div className="mt-auto pt-12"><Button asChild variant="outline" className="h-11 w-full justify-between bg-card font-normal shadow-none"><Link to="/configuracion">Mi enlace de reservas<ArrowUpRight /></Link></Button><div className="mt-6 flex items-center gap-2 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full bg-gold" />CITAE · Espacio de trabajo</div></div>
     </aside>
     <div className="lg:pl-64">
-      <header className="grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center border-b border-border bg-card px-5 md:px-10"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" aria-label="Abrir menú" className="lg:hidden" onClick={() => setOpen(true)}><Menu /></Button><span className="text-sm text-muted-foreground">Mi espacio<span className="mx-3 text-border">/</span><span className="text-foreground">{shown}</span></span></div></header>
-      <main className="mx-auto max-w-[1280px] px-5 pb-10 pt-7 md:px-10 md:pt-9">
-        <div className="mb-8 grid min-w-0 gap-5 border-b border-border pb-7 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"><div className="min-w-0"><p className="mb-2 text-[11px] uppercase text-muted-foreground">Tu espacio, en orden</p><h1 className="font-display text-3xl leading-tight">{shown}</h1><p className="mt-2 text-sm text-muted-foreground">{view === "Resumen" ? "Una mirada a la actividad de tu negocio." : `La información de ${shown.toLowerCase()} de tu negocio.`}</p></div></div>
+      <header className="flex h-14 items-center border-b border-border bg-card px-5 lg:hidden"><Link to="/" aria-label="CITAE, inicio"><Wordmark small /></Link></header>
+      <main className="mx-auto max-w-[1280px] px-5 pb-28 pt-6 md:px-10 lg:pb-10 lg:pt-9">
+        <div className="mb-6 min-w-0"><h1 className="font-display text-2xl leading-tight sm:text-3xl">{current.label}</h1><p className="mt-1 text-sm text-muted-foreground">{current.hint}</p></div>
+        {current.tabs.length > 1 && <nav aria-label={`Paneles de ${current.label}`} className="mb-6 grid rounded-xl border border-border bg-muted p-1" style={{ gridTemplateColumns: `repeat(${current.tabs.length}, minmax(0, 1fr))` }}>{current.tabs.map((t) => { const active = t.view === view; return <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined} className={`flex min-h-10 items-center justify-center truncate rounded-lg px-2 text-sm font-medium transition-colors ${active ? "bg-card text-primary" : "text-muted-foreground hover:text-foreground"}`}>{t.label}</Link>; })}</nav>}
         <div className="admin-content"><AdminContent view={view} /></div>
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[11px] text-muted-foreground"><span>CITAE · Tu tiempo, mejor organizado.</span><span>Un espacio para cada cita.</span></footer>
+        <footer className="mt-10 border-t border-border pt-5 text-[11px] text-muted-foreground">CITAE · Tu tiempo, mejor organizado.</footer>
       </main>
     </div>
+    <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 py-1.5">{sections.map(({ label, to, icon: Icon }) => { const active = label === current.label; return <li key={to} className="min-w-0"><Link to={to} aria-current={active ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-medium transition-colors ${active ? "bg-accent text-primary" : "text-muted-foreground"}`}><Icon size={21} strokeWidth={active ? 2 : 1.5} /><span className="truncate">{label}</span></Link></li>; })}</ul>
+    </nav>
   </div>;
 }

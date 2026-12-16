@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, CalendarDays, Check, ChevronRight, Clock3, RotateCw, Store, X } from "lucide-react";
+import { AlertCircle, CalendarDays, Check, ChevronRight, Clock3, MessageCircle, RotateCw, Store, X } from "lucide-react";
 import { Wordmark } from "@/components/citae-shell";
 import { brandStyle, useMediaUrls } from "@/features/business/business-media";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 import { BookingSteps, BookingResult, type CreatedBooking } from "@/features/booking/booking-steps";
 import { formatBookingDate } from "@/features/booking/booking-utils";
+import { whatsappPhone } from "@/features/admin/whatsapp-confirmation";
 
 export type PublicService = Database["public"]["Functions"]["get_public_services"]["Returns"][number];
 
@@ -42,6 +43,7 @@ export function Booking({ slug }: { slug?: string }) {
   const settingsQuery = useQuery({ queryKey: ["public-booking-settings", slug ?? "legacy"], queryFn: () => fetchPublicBookingSettings(slug) });
   const settings = settingsQuery.data;
   const brand = businessQuery.data;
+  const chat = settings?.contact_whatsapp ? whatsappPhone(settings.contact_whatsapp) : null;
   const logo = useMediaUrls(brand?.logo_path ? [brand.logo_path] : [])[brand?.logo_path ?? ""];
   const [stage, setStage] = useState<"services"|"date"|"details"|"payment">("services");
   const [time, setTime] = useState("");
@@ -68,7 +70,7 @@ export function Booking({ slug }: { slug?: string }) {
           : <p role="status" className="text-sm text-muted-foreground">Información del negocio no disponible</p>}
         </div>
       </div>
-      <span className="text-xs text-muted-foreground">Reserva tu cita</span>
+      {chat ? <Button asChild variant="outline" size="sm" className="shadow-none"><a href={`https://wa.me/${chat}`} target="_blank" rel="noopener noreferrer" aria-label="Escribir al negocio por WhatsApp"><MessageCircle /><span className="hidden sm:inline">Escribir al negocio</span></a></Button> : <span className="text-xs text-muted-foreground">Reserva tu cita</span>}
     </div></header>
     <main className={`mx-auto max-w-5xl px-5 py-6 md:px-6 md:py-10 ${!created && stage !== "details" ? "pb-28 lg:pb-10" : ""}`}>
       {!created && <div className="rounded-xl border border-border bg-card p-4">
