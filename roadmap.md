@@ -1,5 +1,10 @@
 # Agendo visual redesign
 
+## Independent professional and simpler forms
+- [ ] Hide list-order inputs while preserving existing values.
+- [ ] Automatically create one professional for independent businesses, assign services and use the business schedule.
+- [ ] Verify rules and mobile/desktop forms.
+
 ## Guided new-business setup
 - [x] Connect creation to five ordered setup sections with back/next controls using existing editors.
 - [x] Verify ordered navigation, service assignment and weekly editor at 390/1280 px with simulated browser data. Real creation and saving await an authenticated owner session.
