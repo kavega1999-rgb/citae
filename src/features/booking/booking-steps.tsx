@@ -1,5 +1,5 @@
 import { notifyNewBooking } from '@/features/notifications/push.functions';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,7 +23,7 @@ export type CreatedBooking = Database['public']['Functions']['create_public_appo
 const cop=(n:number)=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
 export function BookingSteps({slug,stage,ids,settings,onBack,onCreated,onTime}: {slug?:string | undefined;stage:string;ids:string[];settings:PublicBookingSettings|null;onBack:()=>void;onCreated:(v:CreatedBooking)=>void;onTime:(v:string)=>void}) {
  const [pro,setPro]=useState(''),[assigned,setAssigned]=useState(''),[date,setDate]=useState(''),[month,setMonth]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState(''),[time,setTime]=useState(''),[method,setMethod]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const tz=settings?.timezone??'America/Bogota';
+ const tz=settings?.timezone??'America/Bogota', slotsRef=useRef<HTMLDivElement>(null);
  const pros=useQuery({queryKey:['public-professionals',slug??'legacy',ids],enabled:!!slug&&!!ids.length,queryFn:async()=>{const {data,error}=await supabase.rpc('get_public_professionals',{p_business_slug:slug??'',p_service_ids:ids});if(error)throw error;return data??[];}});
  const photos=useMediaUrls((pros.data??[]).map(p=>p.photo_path??''));
  const allPros=useQuery({queryKey:['public-professionals',slug??'legacy','all'],enabled:!!slug&&pros.isSuccess&&!pros.data?.length,retry:false,queryFn:async()=>{const {data,error}=await supabase.rpc('get_public_professionals',{p_business_slug:slug??''});if(error)throw error;return data??[];}});
@@ -51,10 +51,10 @@ export function BookingSteps({slug,stage,ids,settings,onBack,onCreated,onTime}: 
   {(pros.isError||allPros.isError)&&<div role="alert" className="mb-6"><p className="text-sm">No pudimos cargar los profesionales.</p><Button variant="outline" className="mt-2" onClick={()=>{if(pros.isError)void pros.refetch();else void allPros.refetch();}}>Reintentar</Button></div>}
   <h2 className="font-display text-xl">Elige el día</h2>
   {needsPro&&!pro&&<p className="mt-2 text-sm text-muted-foreground">Primero elige un profesional.</p>}
-  <div className="mt-4"><BookingCalendar month={month||today.slice(0,7)} today={today} maxMonth={shiftMonth(today.slice(0,7),6)} selected={date} status={status} disabled={!professionalsReady} onMonth={m=>{setMonth(m);setDate('');setTime('');onTime('');}} onSelect={d=>{setDate(d);setTime('');onTime('');}}/></div>
+  <div className="mt-4"><BookingCalendar month={month||today.slice(0,7)} today={today} maxMonth={shiftMonth(today.slice(0,7),6)} selected={date} status={status} disabled={!professionalsReady} onMonth={m=>{setMonth(m);setDate('');setTime('');onTime('');}} onSelect={d=>{setDate(d);setTime('');onTime('');/* On a phone the times sit below the calendar: bring them into view. */requestAnimationFrame(()=>slotsRef.current?.scrollIntoView?.({behavior:'smooth',block:'start'}));}}/></div>
   {noPro?<p role="alert" className="mt-6 text-sm">Ningún profesional realiza todavía los servicios elegidos. Prueba con otro servicio o contacta al negocio.</p>
   :!date||!professionalsReady?null
-  :!slots?null:<div className="mt-7"><h2 className="font-display text-xl">Horarios disponibles</h2>{slots.isFetching&&!slots.data?<p role="status" className="mt-4 text-sm">Consultando horarios…</p>
+  :!slots?null:<div ref={slotsRef} className="mt-7 scroll-mt-20"><h2 className="font-display text-xl">Horarios disponibles</h2>{slots.isFetching&&!slots.data?<p role="status" className="mt-4 text-sm">Consultando horarios…</p>
    :slots.isError?<div role="alert" className="mt-4"><p>No pudimos consultar la disponibilidad.</p><p className="mt-1 text-sm text-muted-foreground">{slots.error instanceof Error?slots.error.message:String((slots.error as {message?:string}|null)?.message??'')}</p><Button variant="outline" className="mt-3" onClick={()=>slots.refetch()}>Reintentar</Button></div>
    :!slots.data?.length?<p className="mt-4 text-sm">No hay horarios disponibles para esta fecha.</p>
    :<div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">{slots.data.map(s=>{const active=time===s.slot_start;return <button type="button" key={s.slot_start} aria-pressed={active} onClick={()=>{setTime(s.slot_start);setAssigned(s.professional_id);onTime(s.slot_start);}} className={`flex min-h-14 flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active?'border-primary bg-primary text-primary-foreground':'border-border bg-card hover:border-primary'}`}><span className="text-sm font-semibold">{hour(s.slot_start)}</span><span className={`text-[11px] ${active?'':'text-muted-foreground'}`}>{active?'Seleccionado':'Disponible'}</span></button>;})}</div>}</div>}

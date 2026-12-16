@@ -22,7 +22,7 @@ export function BusinessLink({ slug }: { slug: string }) {
   return <section className="my-6 rounded-xl border border-border bg-card p-4 sm:p-5">
     <h2 className="font-display text-xl">Enlace para tus clientes</h2>
     <p className="mt-2 break-all text-sm text-muted-foreground">{url || `/agenda/${slug}`}</p>
-    <div className="mt-4 flex flex-wrap gap-2">
+    <div className="action-row mt-4">
       <Button variant="outline" onClick={async () => {
         try { await navigator.clipboard.writeText(url); setMessage('Enlace copiado.'); }
         catch { setMessage('No pudimos copiar el enlace. Abre la página y copia su dirección.'); }

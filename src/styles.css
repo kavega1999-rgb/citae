@@ -166,6 +166,16 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; }
 .font-display { font-weight: 600; }
 .brand-wordmark { font-weight: 800; letter-spacing: -0.055em; }
 .admin-content { min-width: 0; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+/* Groups of buttons: natural width on wide screens, tidy full-width rows on phones. */
+.action-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (max-width: 639px) {
+  .action-row > * { flex-grow: 1; }
+  .action-row > div > button { width: 100%; justify-content: center; }
+  /* 16px keeps iPhones from zooming the page when a field is focused. */
+  input, select, textarea { font-size: 16px; }
+}
 .admin-content h2 { font-size: 1.25rem; line-height: 1.5; }
 .admin-content article h3 { font-size: 1rem; }
 .admin-content table th { background: var(--muted); padding: 0.85rem 1rem; color: var(--muted-foreground); font-size: 0.75rem; }

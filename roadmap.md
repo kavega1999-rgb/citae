@@ -1,5 +1,10 @@
 # Agendo visual redesign
 
+## Phone-first pass and Kei Spa test business
+- [x] Owner panel on phones: compact top bar, today's appointments first on Inicio, full-width action rows, payments and clients as cards, sideways topic chips in Negocio, 16px fields. Client booking scrolls to the times after picking a day. Checked at 390 px with sample data; 109 tests pass.
+- [x] Test business Kei Spa (solo, professional Keila Vega, 5 services, 30% deposit, 4 payment methods with placeholder details) in the kavega1999 account; one account can now really own several businesses.
+- [ ] Check the signed-in panel on a real phone: no owner session can be opened here.
+
 ## Booking alerts, client cancellation and receipt image
 - [x] New-booking alert and client screen say "anticipo pendiente" or "reserva confirmada".
 - [x] Client can cancel their own appointment; owner is alerted; the slot is freed.

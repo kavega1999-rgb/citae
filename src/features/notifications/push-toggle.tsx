@@ -36,5 +36,5 @@ export function PushToggle() {
     } catch (e) { toast.error(e instanceof Error ? e.message : 'No pudimos activar los avisos.'); }
     finally { setBusy(false); }
   };
-  return <Button variant="ghost" onClick={toggle} disabled={busy} title={active ? 'Desactivar avisos de reservas' : 'Activar avisos de reservas'}>{active ? <BellOff/> : <Bell/>}<span className="hidden sm:inline">{active ? 'Avisos activos' : 'Activar avisos'}</span></Button>;
+  return <Button variant="ghost" onClick={toggle} disabled={busy} aria-label={active ? 'Desactivar avisos de reservas' : 'Activar avisos de reservas'} title={active ? 'Desactivar avisos de reservas' : 'Activar avisos de reservas'}>{active ? <BellOff/> : <Bell/>}<span className="hidden sm:inline">{active ? 'Avisos activos' : 'Activar avisos'}</span></Button>;
 }
