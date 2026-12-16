@@ -15,6 +15,8 @@ export function BusinessOnboarding({ onCreated }: { onCreated: () => Promise<unk
   return <section className="mx-auto max-w-lg py-6">
     <Store className="mb-4 text-primary" />
     <h2 className="font-display text-2xl">Crea tu negocio</h2>
+    <p className="mt-2 text-sm font-medium text-primary">Paso 1 de 5 · Información del negocio</p>
+    <p className="mt-2 text-sm text-muted-foreground">Después personalizarás colores e imagen, horarios, profesionales y servicios, un apartado a la vez.</p>
     <form className="mt-6 space-y-5" onSubmit={async event => {
       event.preventDefault(); setBusy(true); setError('');
       const form = new FormData(event.currentTarget);

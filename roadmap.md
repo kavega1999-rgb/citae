@@ -1,5 +1,9 @@
 # Agendo visual redesign
 
+## Guided new-business setup
+- [x] Connect creation to five ordered setup sections with back/next controls using existing editors.
+- [x] Verify ordered navigation, service assignment and weekly editor at 390/1280 px with simulated browser data. Real creation and saving await an authenticated owner session.
+
 ## Simpler business configuration
 - [x] Separate business topics, compact professional/service lists and expandable schedule controls without changing saving logic.
 - [x] Verify topic navigation, professional/service dialogs and weekly editor with simulated browser data at 390/1280 px; 80 tests pass, including preserving collapsed settings. Real signed-in saving remains untested: user-managed Supabase cannot mint a test session.

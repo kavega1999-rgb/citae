@@ -1,0 +1,2 @@
+# Business presentation
+- New-business creation enters URL-driven guided setup using existing editors: information, branding, hours, professionals, services, with service assignments last; why: one focused section at a time without duplicating save logic.

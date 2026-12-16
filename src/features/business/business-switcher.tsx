@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
@@ -9,6 +10,7 @@ import { BusinessOnboarding } from './business-onboarding';
 import { listMyBusinesses, switchBusiness } from './business.functions';
 
 export function BusinessSwitcher({ showCreate = false }: { showCreate?: boolean }) {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const list = useServerFn(listMyBusinesses), change = useServerFn(switchBusiness);
   const businesses = useQuery({ queryKey: ['my-businesses'], queryFn: () => list() });
@@ -21,7 +23,7 @@ export function BusinessSwitcher({ showCreate = false }: { showCreate?: boolean 
     </select>}
     {showCreate && <Button variant="outline" onClick={() => setCreating(true)}><Plus />Nuevo negocio</Button>}
     <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogTitle className="sr-only">Nuevo negocio</DialogTitle><DialogDescription className="sr-only">Crea otro negocio en tu cuenta.</DialogDescription>
-      <BusinessOnboarding onCreated={async () => { setCreating(false); await reload(); toast.success('Negocio creado'); }} />
+      <BusinessOnboarding onCreated={async () => { setCreating(false); await reload(); toast.success('Negocio creado'); await navigate({ to: '/configuracion', search: { guia: true, tema: 'identidad' } }); }} />
     </DialogContent></Dialog>
   </div>;
 }
