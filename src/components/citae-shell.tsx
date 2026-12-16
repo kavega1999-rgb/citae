@@ -21,7 +21,7 @@ export function pageHead(title: string, description: string) {
   return { meta: [{ title: `${title} · Agendo` }, { name: "description", content: description }, { property: "og:title", content: `${title} · Agendo` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
 }
 
-export function Wordmark({ small = false }: { small?: boolean }) { return <span className={`font-display font-semibold leading-none ${small ? "text-base text-foreground" : "text-[26px]"}`}>Agendo<span className="text-gold">.</span></span>; }
+export function Wordmark({ small = false }: { small?: boolean }) { return <span className={`font-display brand-wordmark inline-block leading-none ${small ? "text-lg text-foreground" : "text-[30px]"}`}>Agendo<span className="text-gold">.</span></span>; }
 
 export function AdminPage({ view = "Resumen" }: { view?: AdminView }) {
   const current = sectionOf(view);

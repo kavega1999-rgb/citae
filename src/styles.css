@@ -30,8 +30,8 @@
  */
 
 @theme inline {
-  --font-display: "Sora", sans-serif;
-  --font-sans: "Manrope", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Inter", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -162,8 +162,9 @@
 }
 
 body { letter-spacing: 0; font-family: var(--font-sans); line-height: 1.6; }
-h1, h2, h3 { text-wrap: balance; }
-.font-display { font-weight: 500; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; }
+.font-display { font-weight: 600; }
+.brand-wordmark { font-weight: 800; letter-spacing: -0.055em; }
 .admin-content { min-width: 0; }
 .admin-content h2 { font-size: 1.25rem; line-height: 1.5; }
 .admin-content article h3 { font-size: 1rem; }
