@@ -7,7 +7,7 @@ describe('business branding', () => {
     expect(s['--secondary']).toBe('#EEDDCC');
   });
   it('ignores invalid colors', () => { expect(brandStyle('red', null)).toEqual({}); });
-  it('picks readable text', () => { expect(readableOn('#000000')).toBe('#FFFFFF'); expect(readableOn('#FFFFFF')).toBe('#49343D'); });
+  it('picks readable text', () => { expect(readableOn('#000000')).toBe('#FFFFFF'); expect(readableOn('#FFFFFF')).toBe('#0F172A'); });
   it('accepts only JPG/PNG/WEBP up to 3 MB', () => {
     expect(imageExtension({ type: 'image/png', size: 10 } as File)).toBe('png');
     expect(() => imageExtension({ type: 'image/gif', size: 10 } as File)).toThrow();

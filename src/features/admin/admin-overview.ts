@@ -22,3 +22,18 @@ export function groupByDay<T extends { start_at: string }>(rows: T[], tz: string
   for (const r of [...rows].sort((a, b) => Date.parse(a.start_at) - Date.parse(b.start_at))) { const k = key(r.start_at); map.set(k, [...(map.get(k) ?? []), r]); }
   return [...map.entries()];
 }
+
+const UPCOMING = ['pending_payment', 'pending_verification', 'confirmed'];
+/** The soonest appointment still to happen, ignoring cancelled, expired and finished ones. */
+export function nextAppointment<T extends { start_at: string; status: string }>(rows: T[], now = Date.now()): T | null {
+  return rows.filter(a => UPCOMING.includes(a.status) && Date.parse(a.start_at) > now).sort((a, b) => Date.parse(a.start_at) - Date.parse(b.start_at))[0] ?? null;
+}
+export function untilLabel(start: string, now = Date.now()) {
+  const minutes = Math.round((Date.parse(start) - now) / 60000);
+  if (minutes < 1) return 'ahora';
+  if (minutes < 60) return `en ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `en ${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
+  const days = Math.floor(hours / 24);
+  return `en ${days} día${days === 1 ? '' : 's'}`;
+}

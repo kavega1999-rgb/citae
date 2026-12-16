@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { diffWeek } from './scheduling-utils';
 
 const id = z.string().uuid();
 const text = z.string().trim().min(1);
@@ -73,4 +74,16 @@ export const reviewPayment = createServerFn({ method: 'POST' }).middleware([requ
 });
 export const viewProof = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ path: text })).handler(async ({ data, context }) => {
  await owner(context.supabase); const { data: result, error } = await context.supabase.storage.from('payment-proofs').createSignedUrl(data.path,60); if(error) throw new Error(error.message); return result.signedUrl;
+});
+/** Replaces the business base week: new ranges are added before old ones are removed, so a failure never leaves the week empty. */
+export const setBusinessWeek = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ hours: z.array(z.object({ weekday: z.number().int().min(0).max(6), opens_at: z.string().regex(/^\d{2}:\d{2}$/), closes_at: z.string().regex(/^\d{2}:\d{2}$/) }).refine(v => v.closes_at > v.opens_at, 'El cierre debe ser posterior a la apertura')).max(28) })).handler(async ({ data, context }) => {
+ await owner(context.supabase); const db = context.supabase;
+ const current = await db.from('business_hours').select('id,weekday,opens_at,closes_at,interval_minutes').limit(500);
+ if (current.error) throw new Error(current.error.message);
+ const { add, keep, remove } = diffWeek(current.data ?? [], data.hours);
+ const interval_minutes = current.data?.[0]?.interval_minutes ?? 30;
+ if (add.length) { const added = await db.from('business_hours').insert(add.map(h => ({ ...h, interval_minutes, slot_mode: 'interval', is_active: true }))); if (added.error) throw new Error(added.error.message); }
+ if (keep.length) { const kept = await db.from('business_hours').update({ is_active: true }).in('id', keep); if (kept.error) throw new Error(kept.error.message); }
+ if (remove.length) { const removed = await db.from('business_hours').delete().in('id', remove); if (removed.error) throw new Error(removed.error.message); }
+ return true;
 });

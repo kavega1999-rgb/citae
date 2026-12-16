@@ -1,5 +1,12 @@
 # CITAE visual redesign
 
+## General-public look and fast experience
+- [x] Neutral base palette with quick color palettes per business.
+- [x] Client booking: progress bar, month calendar with availability dots, time chips, name + WhatsApp only, copy payment details, add to calendar. 75 tests pass.
+- [x] Owner: whole-week schedule editor (templates, copy to days, daily break), close the rest of today, next appointment card, approve deposits from the appointment card, share link by WhatsApp and QR.
+- [ ] Verify the signed-in owner screens (week editor, quick close, QR, next appointment) in the live UI: no test owner session available.
+- [ ] Not built yet: "any available professional" option and a "chat with the business" button for clients (no public business phone exists).
+
 ## Professional scheduling
 - [x] Make professional weekly hours authoritative, with business hours as fallback for professionals without their own schedule.
 - [x] Add business/professional closures by hours or whole dates, hidden from public availability.

@@ -52,3 +52,7 @@ use the editor.
 - Register uploaded proofs through a token-validated server function calling the existing submit_payment_proof RPC; browser roles lack execute permission and must not gain broader grants.
 - Keep reservation access tokens out of URLs and shared logs; session storage and user-requested access files retain the capability without exposing it through referrers.
 - New-booking alerts use Web Push: a messaging-only public/push-sw.js (no caching), owner devices in push_subscriptions, and a public notifyNewBooking server fn authorized by the reservation token; why: workers-safe, no per-message cost.
+- Weekly hours are edited as a whole week (templates, copy-to-days, shared break) through pure helpers in scheduling-utils; saving adds new ranges before removing old ones so a failed save never empties a schedule.
+- The public calendar reads one get_available_slots query per visible day, sharing its cache key with the chosen day; never add a second query for the selected date (it refetches rejected days).
+- Client name and phone may be remembered in localStorage for prefill; reservation tokens never go there, into calendar links or into share links.
+

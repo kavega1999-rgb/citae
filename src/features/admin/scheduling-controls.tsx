@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
-import { CalendarClock, Plus, Pencil, Trash2 } from 'lucide-react';
+import { CalendarClock, DoorClosed, Plus, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { saveAdmin, deleteAdmin, type loadAdmin } from './admin.functions';
+import { saveAdmin, deleteAdmin, setBusinessWeek, type loadAdmin } from './admin.functions';
+import { WeekEditor } from './week-editor';
 import { loadRescheduleSlots, moveAppointment } from './scheduling.functions';
 import { businessSchedule, closureRange, zonedInput } from './scheduling-utils';
 import { formatBookingDate, localDate } from '@/features/booking/booking-utils';
@@ -20,8 +21,26 @@ async function invalidate(qc: ReturnType<typeof useQueryClient>) {
 }
 
 export function BusinessSchedule({ data }: { data: Data }) {
+  const qc = useQueryClient(), saveWeek = useServerFn(setBusinessWeek);
   const days = businessSchedule(data.professionals, data.professionalHours, data.hours);
-  return <section className="mt-8 border-t border-border pt-5"><h2 className="font-display text-2xl">Horario del negocio</h2><dl className="mt-4 grid gap-x-8 divide-y divide-border sm:grid-cols-2">{days.map(d => <div key={d.weekday} className="flex items-start justify-between gap-4 py-3 text-sm"><dt className="font-medium">{DAYS[d.weekday]}</dt><dd className="text-right text-muted-foreground">{d.ranges.length ? d.ranges.map(r => `${r.opens_at} – ${r.closes_at}`).join(' · ') : 'Cerrado'}</dd></div>)}</dl></section>;
+  const hasProfessionals = data.professionals.some(p => p.is_active);
+  return <section className="mt-8 border-t border-border pt-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl">Horario del negocio</h2>{!hasProfessionals && <WeekEditor title="Horario del negocio" rows={data.hours.filter(h => h.is_active)} onSave={async rows => { try { await saveWeek({ data: { hours: rows.map(r => ({ ...r })) } }); await invalidate(qc); toast.success('Horario guardado'); return true; } catch (e) { toast.error(errorText(e)); return false; } }} />}</div>{hasProfessionals && <p className="mt-2 text-sm text-muted-foreground">Se arma con el horario de cada profesional. Cámbialo en «Profesionales y horarios».</p>}<dl className="mt-4 grid gap-x-8 divide-y divide-border sm:grid-cols-2">{days.map(d => <div key={d.weekday} className="flex items-start justify-between gap-4 py-3 text-sm"><dt className="font-medium">{DAYS[d.weekday]}</dt><dd className="text-right text-muted-foreground">{d.ranges.length ? d.ranges.map(r => `${r.opens_at} – ${r.closes_at}`).join(' · ') : 'Cerrado'}</dd></div>)}</dl></section>;
+}
+
+/** Closes the whole business from now until the end of today in the business timezone. */
+export function QuickCloseButton({ timezone }: { timezone: string }) {
+  const qc = useQueryClient(), save = useServerFn(saveAdmin), [busy, setBusy] = useState(false);
+  return <Button variant="outline" disabled={busy} onClick={async () => {
+    if (!window.confirm('¿Cerrar la agenda por el resto de hoy? Tus clientes no podrán reservar más horas de hoy. Las citas ya agendadas se mantienen.')) return;
+    setBusy(true);
+    try {
+      const now = zonedInput(new Date().toISOString(), timezone), next = new Date(`${now.slice(0, 10)}T12:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      const range = closureRange(now, `${next.toISOString().slice(0, 10)}T00:00`, false, timezone);
+      await save({ data: { table: 'blocked_slots', values: { ...range, professional_id: null, reason: 'Cierre rápido de hoy' } } });
+      await invalidate(qc); toast.success('Agenda cerrada por hoy. Puedes reabrirla en Cierres y ausencias.');
+    } catch (e) { toast.error(errorText(e)); } finally { setBusy(false); }
+  }}><DoorClosed />{busy ? 'Cerrando…' : 'Cerrar el resto de hoy'}</Button>;
 }
 
 export function ClosuresSection({ data, timezone }: { data: Data; timezone: string }) {

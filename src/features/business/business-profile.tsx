@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
-import { MEDIA_BUCKET, imageExtension, readableOn, useMediaUrls } from './business-media';
-import { deleteProfessional, deleteProfessionalHour, loadProfessionals, prepareMediaUpload, saveBranding, saveProfessional, saveProfessionalHour } from './profile.functions';
+import { BRAND_PRESETS, MEDIA_BUCKET, imageExtension, readableOn, useMediaUrls } from './business-media';
+import { deleteProfessional, deleteProfessionalHour, loadProfessionals, prepareMediaUpload, saveBranding, saveProfessional, setProfessionalWeek } from './profile.functions';
+import { WeekEditor } from '@/features/admin/week-editor';
 
 const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const errorText = (e: unknown) => e instanceof Error ? e.message : 'No se pudo completar la operación.';
@@ -27,8 +28,8 @@ function useUpload() {
 
 export function BusinessBranding({ business }: { business: Business }) {
   const qc = useQueryClient(), save = useServerFn(saveBranding), upload = useUpload();
-  const [primary, setPrimary] = useState(business.primary_color ?? '#49343D');
-  const [secondary, setSecondary] = useState(business.secondary_color ?? '#E9C9D0');
+  const [primary, setPrimary] = useState(business.primary_color ?? '#0F6B66');
+  const [secondary, setSecondary] = useState(business.secondary_color ?? '#CFEDE8');
   const [logo, setLogo] = useState(business.logo_path);
   const [busy, setBusy] = useState(false);
   const logoUrl = useMediaUrls(logo ? [logo] : [])[logo ?? ''];
@@ -47,6 +48,7 @@ export function BusinessBranding({ business }: { business: Business }) {
         {logo && <Button variant="ghost" size="sm" className="mt-2" disabled={busy} onClick={() => { setLogo(null); void persist({ logo_path: null }); }}>Quitar logo</Button>}
       </div>
       <form className="space-y-4" onSubmit={e => { e.preventDefault(); void persist({ logo_path: logo }); }}>
+        <div><p className="text-sm font-medium">Paletas rápidas</p><div className="mt-2 flex flex-wrap gap-2">{BRAND_PRESETS.map(p => { const active = primary.toLowerCase() === p.primary.toLowerCase() && secondary.toLowerCase() === p.secondary.toLowerCase(); return <Button key={p.name} type="button" variant="outline" size="sm" aria-pressed={active} className={active ? 'border-primary bg-accent' : ''} onClick={() => { setPrimary(p.primary); setSecondary(p.secondary); }}><span aria-hidden className="size-4 rounded-full border border-border" style={{ background: p.primary }} /><span aria-hidden className="-ml-2.5 size-4 rounded-full border border-border" style={{ background: p.secondary }} />{p.name}</Button>; })}</div></div>
         {([['Color principal', primary, setPrimary], ['Color secundario', secondary, setSecondary]] as const).map(([label, value, set]) => <label key={label} className="flex flex-wrap items-center gap-3 text-sm"><span className="w-36">{label}</span><input type="color" aria-label={label} value={value} onChange={e => set(e.target.value)} className="h-11 w-14 cursor-pointer rounded-md border border-input bg-background p-1" /><Input value={value} onChange={e => set(e.target.value)} pattern="#[0-9a-fA-F]{6}" className="w-32" aria-label={`${label} en código`} /></label>)}
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-border p-4" aria-label="Vista previa">
           <span className="rounded-md px-4 py-2 text-sm" style={{ background: primary, color: /^#[0-9a-fA-F]{6}$/.test(primary) ? readableOn(primary) : undefined }}>Botón principal</span>
@@ -61,7 +63,7 @@ export function BusinessBranding({ business }: { business: Business }) {
 type Pro = Awaited<ReturnType<typeof loadProfessionals>>[number];
 export function ProfessionalsSection({ services }: { services: Service[] }) {
   const qc = useQueryClient();
-  const load = useServerFn(loadProfessionals), save = useServerFn(saveProfessional), remove = useServerFn(deleteProfessional), addHour = useServerFn(saveProfessionalHour), removeHour = useServerFn(deleteProfessionalHour), upload = useUpload();
+  const load = useServerFn(loadProfessionals), save = useServerFn(saveProfessional), remove = useServerFn(deleteProfessional), setWeek = useServerFn(setProfessionalWeek), removeHour = useServerFn(deleteProfessionalHour), upload = useUpload();
   const pros = useQuery({ queryKey: ['admin-professionals'], queryFn: () => load() });
   const photos = useMediaUrls((pros.data ?? []).map(p => p.photo_path ?? ''));
   const [editing, setEditing] = useState<Partial<Pro> | null>(null);
@@ -79,11 +81,7 @@ export function ProfessionalsSection({ services }: { services: Service[] }) {
             <div className="mt-2 flex gap-1"><Button variant="ghost" size="icon" aria-label={`Editar ${p.full_name}`} onClick={() => open(p)}><Pencil /></Button><Button variant="ghost" size="icon" aria-label={`Eliminar ${p.full_name}`} disabled={busy} onClick={() => { if (window.confirm(`¿Eliminar a ${p.full_name}?`)) void run(() => remove({ data: { id: p.id } }), 'Profesional eliminado'); }}><Trash2 /></Button></div></div></div>
         <div className="min-w-0"><p className="text-sm font-medium">Horario propio</p>
           {p.hours.length ? <ul className="mt-2 space-y-1 text-sm">{p.hours.map(h => <li key={h.id} className="flex items-center justify-between gap-2"><span>{DAYS[h.weekday]} · {h.opens_at.slice(0, 5)} – {h.closes_at.slice(0, 5)}</span><Button variant="ghost" size="icon" aria-label="Quitar horario" disabled={busy} onClick={() => run(() => removeHour({ data: { id: h.id } }))}><Trash2 /></Button></li>)}</ul> : <p className="mt-1 text-xs text-muted-foreground">Usa el horario del negocio.</p>}
-          <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={async e => { e.preventDefault(); const f = new FormData(e.currentTarget), form = e.currentTarget; if (await run(() => addHour({ data: { professional_id: p.id, weekday: Number(f.get('weekday')), opens_at: String(f.get('opens')), closes_at: String(f.get('closes')) } }))) form.reset(); }}>
-            <select name="weekday" aria-label="Día" className="h-11 rounded-md border border-input bg-background px-2 text-sm">{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select>
-            <Input name="opens" type="time" aria-label="Desde" required className="w-28" /><Input name="closes" type="time" aria-label="Hasta" required className="w-28" />
-            <Button type="submit" variant="outline" disabled={busy}><Plus />Horario</Button>
-          </form></div>
+          <div className="mt-3"><WeekEditor title={`Horario de ${p.full_name}`} rows={p.hours} emptyError="Abre al menos un día. Sin horario propio, el profesional usa el horario del negocio; si no va a atender, desactívalo." onSave={rows => run(() => setWeek({ data: { professional_id: p.id, hours: rows.map(r => ({ ...r })) } }), 'Horario guardado')} /></div></div>
       </li>)}</ul>}
     <Dialog open={!!editing} onOpenChange={o => { if (!o && !busy) setEditing(null); }}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogTitle>{editing?.id ? 'Editar profesional' : 'Añadir profesional'}</DialogTitle><DialogDescription>Nombre, foto y servicios que realiza.</DialogDescription>
       {editing && <form className="space-y-4" onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); void run(() => save({ data: { ...(editing.id ? { id: editing.id } : {}), full_name: String(f.get('full_name')), specialty: String(f.get('specialty')).trim() || null, photo_path: photo, is_active: f.get('is_active') === 'on', display_order: Number(f.get('display_order')) || 0, service_ids: f.getAll('service_ids').map(String) } })).then(ok => { if (ok) setEditing(null); }); }}>

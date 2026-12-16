@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { diffWeek } from '@/features/admin/scheduling-utils';
 
 type Db = { rpc: (name: 'current_business_id') => PromiseLike<{ data: string | null; error: { message: string } | null }> };
 async function businessId(db: Db) {
@@ -69,6 +70,20 @@ export const saveProfessionalHour = createServerFn({ method: 'POST' }).middlewar
     await businessId(context.supabase);
     const { error } = await context.supabase.from('professional_hours').insert(data).select('id').single();
     if (error) throw new Error(error.message);
+    return true;
+  });
+
+/** Replaces a professional's weekly hours: new ranges are added before old ones are removed, so a failure never leaves the week empty. */
+export const setProfessionalWeek = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ professional_id: id, hours: z.array(z.object({ weekday: z.number().int().min(0).max(6), opens_at: time, closes_at: time }).refine(v => v.closes_at > v.opens_at, 'El cierre debe ser posterior a la apertura')).max(28) }))
+  .handler(async ({ data, context }) => {
+    await businessId(context.supabase);
+    const db = context.supabase;
+    const current = await db.from('professional_hours').select('id,weekday,opens_at,closes_at').eq('professional_id', data.professional_id).limit(200);
+    if (current.error) throw new Error(current.error.message);
+    const { add, remove } = diffWeek(current.data ?? [], data.hours);
+    if (add.length) { const added = await db.from('professional_hours').insert(add.map(h => ({ ...h, professional_id: data.professional_id }))); if (added.error) throw new Error(added.error.message); }
+    if (remove.length) { const removed = await db.from('professional_hours').delete().in('id', remove); if (removed.error) throw new Error(removed.error.message); }
     return true;
   });
 

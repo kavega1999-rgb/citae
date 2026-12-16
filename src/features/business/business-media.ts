@@ -5,11 +5,11 @@ import { supabase } from '@/integrations/supabase/client';
 export const MEDIA_BUCKET = 'business-media';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
-/** Readable text color (plum or white) for a hex background. */
+/** Readable text color (dark slate or white) for a hex background. */
 export function readableOn(hex: string) {
   const [r, g, b] = [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
   const l = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-  return l > 0.4 ? '#49343D' : '#FFFFFF';
+  return l > 0.4 ? '#0F172A' : '#FFFFFF';
 }
 
 /** Business colors scoped to the public booking page only. */
@@ -35,6 +35,16 @@ export function useMediaUrls(paths: string[]) {
   });
   return query.data ?? {} as Record<string, string>;
 }
+
+/** Ready-made color pairs an owner can apply in one tap. */
+export const BRAND_PRESETS = [
+  { name: 'Esmeralda', primary: '#0F6B66', secondary: '#CFEDE8' },
+  { name: 'Azul marino', primary: '#1E3A8A', secondary: '#DBE6FB' },
+  { name: 'Grafito', primary: '#1F2937', secondary: '#E5E7EB' },
+  { name: 'Terracota', primary: '#B4532A', secondary: '#FBE3D6' },
+  { name: 'Violeta', primary: '#5B3FA6', secondary: '#E6DEFA' },
+  { name: 'Rosa', primary: '#9D4E6B', secondary: '#F3D5DF' },
+] as const;
 
 export const imageExtension = (file: File) => {
   if (file.size > 3 * 1024 * 1024) throw new Error('La imagen supera 3 MB.');

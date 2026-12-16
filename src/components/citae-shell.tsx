@@ -20,7 +20,7 @@ export function pageHead(title: string, description: string) {
   return { meta: [{ title: `${title} · CITAE` }, { name: "description", content: description }, { property: "og:title", content: `${title} · CITAE` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
 }
 
-export function Wordmark() { return <span className="font-display text-[26px] font-semibold leading-none">CITAE<span className="text-gold">.</span></span>; }
+export function Wordmark({ small = false }: { small?: boolean }) { return <span className={`font-display font-semibold leading-none ${small ? "text-base text-foreground" : "text-[26px]"}`}>CITAE<span className="text-gold">.</span></span>; }
 
 export function AdminPage({ view = "Resumen" }: { view?: AdminView }) {
   const [open, setOpen] = useState(false);
