@@ -1,0 +1,20 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, expect, it, vi } from 'vitest';
+const mocks = vi.hoisted(() => ({ save: vi.fn(), load: vi.fn() }));
+vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock('@/features/business/profile.functions', () => ({ saveProfessional: mocks.save, loadProfessionals: mocks.load, deleteProfessional: vi.fn(), deleteProfessionalHour: vi.fn(), prepareMediaUpload: vi.fn(), saveBranding: vi.fn(), setProfessionalWeek: vi.fn() }));
+vi.mock('@/features/business/business-media', () => ({ useMediaUrls: () => ({}) }));
+import { ProfessionalsSection } from '@/features/business/business-profile';
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+it('edits an independent profile with a large automatic catalog without submitting service IDs', async () => {
+  const client = new QueryClient({defaultOptions:{queries:{staleTime:Infinity,retry:false}}});
+  const professional = {id:'22222222-2222-4222-8222-222222222222',full_name:'Profesional de prueba',photo_path:null,is_active:true,display_order:8,service_ids:[],hours:[]};
+  client.setQueryData(['admin-professionals'],[professional]);
+  mocks.load.mockResolvedValue([professional]);mocks.save.mockResolvedValue(professional.id);
+  render(<QueryClientProvider client={client}><ProfessionalsSection solo services={Array.from({length:201},(_,i)=>({id:String(i),name:`Servicio ${i}`}))}/></QueryClientProvider>);
+  fireEvent.click(screen.getByRole('button',{name:'Editar Profesional de prueba'}));
+  fireEvent.change(screen.getByLabelText('Nombre'),{target:{value:'Nombre actualizado'}});
+  fireEvent.click(screen.getByRole('button',{name:'Guardar profesional'}));
+  await waitFor(()=>expect(mocks.save).toHaveBeenCalledWith({data:expect.objectContaining({full_name:'Nombre actualizado',service_ids:[],display_order:8})}));
+});

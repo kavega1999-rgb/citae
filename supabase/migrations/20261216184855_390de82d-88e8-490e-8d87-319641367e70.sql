@@ -1,0 +1,1 @@
+UPDATE public.businesses b SET agenda_mode='business' WHERE b.agenda_mode='solo' AND (SELECT count(*) FROM public.professionals p WHERE p.business_id=b.id)>1;

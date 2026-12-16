@@ -3,12 +3,12 @@
 ## Independent professional and simpler forms
 - [x] Hide list-order inputs while preserving existing values.
 - [x] Automatically create one professional for independent businesses, assign services and use the business schedule; rolled-back SQL rules pass.
-- [ ] Verify rules and mobile/desktop forms.
+- [x] Verify rules with rolled-back SQL tests and 91 unit tests; solo forms checked at 390/1280 px and real public slots displayed without booking. Signed-in owner saving remains untested.
 
 ## Independent professional and simpler forms
 - [ ] Hide list-order inputs while preserving existing values.
 - [ ] Automatically create one professional for independent businesses, assign services and use the business schedule.
-- [ ] Verify rules and mobile/desktop forms.
+- [x] Verify rules with rolled-back SQL tests and 91 unit tests; solo forms checked at 390/1280 px and real public slots displayed without booking. Signed-in owner saving remains untested.
 
 ## Guided new-business setup
 - [x] Connect creation to five ordered setup sections with back/next controls using existing editors.
