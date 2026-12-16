@@ -5,11 +5,12 @@ vi.mock('@tanstack/react-start/server', () => ({
   getCookie: (name: string) => mock.jar.get(name),
   setCookie: (name: string, value: string, options: unknown) => { mock.jar.set(name, value); mock.options.push(options); },
   setResponseHeader: vi.fn(),
+  getRequestIP: () => '203.0.113.7',
 }));
 vi.mock('@tanstack/react-start', () => ({
   createServerFn: () => ({ inputValidator: (schema: { parse: (v: unknown) => unknown }) => ({ handler: (fn: (v: { data: unknown }) => unknown) => async (input: { data: unknown }) => fn({ data: schema.parse(input.data) }) }) }),
 }));
-import { listMyBookings, openMyBooking, rememberBooking } from '@/features/booking/my-bookings.functions';
+import { listMyBookings, openMyBooking, rememberBooking, searchBookings } from '@/features/booking/my-bookings.functions';
 import { MAX_SAVED, addSaved, parseSaved, savedCookieName, serializeSaved, splitBookings } from '@/features/booking/my-bookings';
 
 const business = '4f35c2ea-d77f-4de0-9054-fbffdcd8bd77', other = '313ab4f0-8e65-497a-9ccf-b4ed282f208e';
@@ -66,5 +67,19 @@ describe('my bookings on this device', () => {
     const { upcoming, past } = splitBookings(list, now);
     expect(upcoming.map(b => b.id)).toEqual(['soon', 'later']);
     expect(past.map(b => b.id)).toEqual(['cancelled', 'missed', 'done']);
+  });
+  it('searches by WhatsApp number read-only: no names, ids or access, and nothing remembered on the device', async () => {
+    mock.rpc.mockResolvedValueOnce({ data: { status: 'ok', items: [{ status: 'confirmed', start_at: '2026-12-20T15:00:00Z', total_amount: 90000, professional_name: 'Profesional de prueba', services: ['Servicio de prueba'], client_name: 'No debe salir', appointment_id: id }] }, error: null });
+    const result = await searchBookings({ data: { businessId: business, phone: '300 000 0000' } });
+    expect(mock.rpc).toHaveBeenCalledWith('search_public_appointments', { p_business_id: business, p_phone: '3000000000', p_caller: '203.0.113.7' });
+    expect(result).toEqual({ locked: false, bookings: [{ id: 'found-0', status: 'confirmed', startAt: '2026-12-20T15:00:00Z', professionalName: 'Profesional de prueba', services: ['Servicio de prueba'], total: 90000 }] });
+    expect(JSON.stringify(result)).not.toContain(id);
+    expect(mock.jar.size).toBe(0);
+  });
+  it('refuses an incomplete number and reports when too many searches were made', async () => {
+    await expect(searchBookings({ data: { businessId: business, phone: '300123' } })).rejects.toThrow();
+    expect(mock.rpc).not.toHaveBeenCalled();
+    mock.rpc.mockResolvedValueOnce({ data: { status: 'locked', items: [] }, error: null });
+    expect(await searchBookings({ data: { businessId: business, phone: '3000000000' } })).toEqual({ locked: true, bookings: [] });
   });
 });

@@ -16,6 +16,7 @@ import { BookingSteps, BookingResult, type CreatedBooking } from "@/features/boo
 import { formatBookingDate } from "@/features/booking/booking-utils";
 import { whatsappPhone } from "@/features/admin/whatsapp-confirmation";
 import { MyBookings } from "@/features/booking/my-bookings-list";
+import { BookingSearch } from "@/features/booking/booking-search";
 import { listMyBookings, rememberBooking } from "@/features/booking/my-bookings.functions";
 import { splitBookings } from "@/features/booking/my-bookings";
 
@@ -52,8 +53,8 @@ export function Booking({ slug }: { slug?: string }) {
   const [stage, setStage] = useState<"services"|"date"|"details"|"payment">("services");
   const [time, setTime] = useState("");
   const [created, setCreated] = useState<CreatedBooking|null>(null);
-  const [view, setView] = useState<"book"|"mine">("book");
-  const mine = view === "mine", businessId = businessQuery.data?.id;
+  const [view, setView] = useState<"book"|"mine"|"search">("book");
+  const mine = view !== "book", searching = view === "search", listing = view === "mine", businessId = businessQuery.data?.id;
   const queryClient = useQueryClient(), remember = useServerFn(rememberBooking), listMine = useServerFn(listMyBookings);
   const mineQuery = useQuery({ queryKey: ["my-bookings", businessId], enabled: !!businessId, queryFn: () => listMine({ data: { businessId: businessId ?? "" } }) });
   const upcomingCount = splitBookings(mineQuery.data ?? []).upcoming.length;
@@ -86,9 +87,10 @@ export function Booking({ slug }: { slug?: string }) {
       {chat ? <Button asChild variant="outline" size="sm" className="shadow-none"><a href={`https://wa.me/${chat}`} target="_blank" rel="noopener noreferrer" aria-label="Escribir al negocio por WhatsApp"><MessageCircle /><span className="hidden sm:inline">Escribir al negocio</span></a></Button> : <span className="text-xs text-muted-foreground">Reserva tu cita</span>}
     </div></header>
     <main className={`mx-auto max-w-5xl px-5 py-6 md:px-6 md:py-10 ${!created && !mine && stage !== "details" ? "pb-28 lg:pb-10" : ""}`}>
-      <div role="tablist" aria-label="Reservar o ver mis citas" className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1">
+      <div role="tablist" aria-label="Reservar, ver o buscar mis citas" className="mb-4 grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1">
         <button type="button" role="tab" aria-selected={!mine} onClick={() => setView("book")} className={`min-h-11 rounded-lg px-3 text-sm font-medium transition-colors ${!mine ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>Reservar</button>
-        <button type="button" role="tab" aria-selected={mine} onClick={() => { setView("mine"); void mineQuery.refetch(); }} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors ${mine ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>Mis citas{upcomingCount > 0 && <span className={`rounded-full px-2 py-0.5 text-xs ${mine ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}>{upcomingCount}</span>}</button>
+        <button type="button" role="tab" aria-selected={listing} onClick={() => { setView("mine"); void mineQuery.refetch(); }} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium transition-colors ${listing ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>Mis citas{upcomingCount > 0 && <span className={`rounded-full px-2 py-0.5 text-xs ${listing ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}>{upcomingCount}</span>}</button>
+        <button type="button" role="tab" aria-selected={searching} onClick={() => setView("search")} className={`min-h-11 rounded-lg px-2 text-sm font-medium transition-colors ${searching ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>Buscar</button>
       </div>
       {!created && !mine && <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-baseline justify-between gap-3 text-sm"><p><span className="font-medium">Paso {step + 1} de {steps.length}</span><span className="text-muted-foreground"> · {steps[step]}</span></p><span className="text-muted-foreground">{percent}%</span></div>
@@ -96,7 +98,8 @@ export function Booking({ slug }: { slug?: string }) {
       </div>}
       <div className={`mt-6 grid min-w-0 gap-8 ${created || mine ? "" : "lg:grid-cols-[minmax(0,1fr)_300px]"}`}>
         <section aria-busy={isLoading}>
-          {mine && <MyBookings businessId={businessId} bookings={mineQuery.data ?? []} loading={mineQuery.isLoading} failed={mineQuery.isError} timezone={settings?.timezone ?? "America/Bogota"} rule={settings ?? null} onOpen={show} onBook={() => setView("book")} recovery={<details className="mt-6 text-sm"><summary className="cursor-pointer text-muted-foreground">¿No ves tu cita? Recupérala con tu archivo de acceso</summary><label className="mt-3 block text-xs text-muted-foreground">Archivo de acceso guardado<Input className="mt-2 max-w-sm" type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const v=JSON.parse(await file.text());if(typeof v.appointment_id!=="string"||!/^[a-f0-9]{64}$/.test(v.access_token))throw new Error();const {data: recovered,error}=await supabase.rpc("get_public_appointment",{p_appointment_id:v.appointment_id,p_token:v.access_token});if(error)throw error;if(!recovered||typeof recovered!=="object"||Array.isArray(recovered)||recovered["business_id"]!==businessQuery.data?.id)throw new Error();show(v);keep(v);}catch{window.alert("No pudimos recuperar esta reserva. Revisa el archivo de acceso.");}}} /></label></details>} />}
+          {searching && <BookingSearch businessId={businessId} timezone={settings?.timezone ?? "America/Bogota"} contact={chat ? <Button asChild variant="outline" className="mt-3 h-11 w-full shadow-none"><a href={`https://wa.me/${chat}`} target="_blank" rel="noopener noreferrer"><MessageCircle />Escribir al negocio</a></Button> : null} />}
+          {listing && <MyBookings businessId={businessId} bookings={mineQuery.data ?? []} loading={mineQuery.isLoading} failed={mineQuery.isError} timezone={settings?.timezone ?? "America/Bogota"} rule={settings ?? null} onOpen={show} onBook={() => setView("book")} recovery={<details className="mt-6 text-sm"><summary className="cursor-pointer text-muted-foreground">¿No ves tu cita? Recupérala con tu archivo de acceso</summary><label className="mt-3 block text-xs text-muted-foreground">Archivo de acceso guardado<Input className="mt-2 max-w-sm" type="file" accept="application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const v=JSON.parse(await file.text());if(typeof v.appointment_id!=="string"||!/^[a-f0-9]{64}$/.test(v.access_token))throw new Error();const {data: recovered,error}=await supabase.rpc("get_public_appointment",{p_appointment_id:v.appointment_id,p_token:v.access_token});if(error)throw error;if(!recovered||typeof recovered!=="object"||Array.isArray(recovered)||recovered["business_id"]!==businessQuery.data?.id)throw new Error();show(v);keep(v);}catch{window.alert("No pudimos recuperar esta reserva. Revisa el archivo de acceso.");}}} /></label></details>} />}
           {/* Hidden, not unmounted: the chosen time and typed details survive a visit to "Mis citas". */}
           <div hidden={mine}>{stage === "services" ? <>
           <h2 className="font-display text-xl">Elige tus servicios</h2>

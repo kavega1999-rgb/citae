@@ -58,7 +58,8 @@ use the editor.
 - Anything pinned to the bottom of an admin page on phones sits above the tab bar.
 - Clients cancel their own appointment only through a token-validated server function calling cancel_public_appointment (service-role only), which enforces the business's own cancellation rule from business_settings; why: the browser rule is only a hint.
 - Client name and phone may be remembered in localStorage for prefill; reservation tokens never go there, into calendar links or into share links.
-- "Mis citas" on the public booking page remembers a client's reservations per business in an httpOnly cookie written by a server function only after the token validated; cookie-authorized functions only read (list without tokens, open one reservation), and every change still needs the reservation token; why: lasting access on the client's phone without tokens in script-readable storage or phone-number lookups.
+- "Mis citas" on the public booking page remembers a client's reservations per business in an httpOnly cookie written by a server function only after the token validated; cookie-authorized functions only read (list without tokens, open one reservation), and every change still needs the reservation token; why: lasting access on the client's phone without tokens in script-readable storage.
+- "Buscar" (public booking page) is a read-only, rate-limited lookup by WhatsApp number via a service-role RPC; it returns no names, ids or tokens and never grants access; why: knowing a number must not allow cancelling.
 
 
 ## Presentation

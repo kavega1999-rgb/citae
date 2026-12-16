@@ -85,3 +85,5 @@
 - [x] Run 13 tests and desktop/mobile checks with real services and availability.
 - [ ] Verify authenticated administrative changes and payment review end-to-end: external Supabase has no available managed test session.
 - [ ] Verify live reservation creation and proof upload end-to-end: needs legitimate booking details and a real proof; no invented production records created.
+## Buscar citas por número
+- [x] Pestaña «Buscar» en el enlace de reservas: consulta de solo lectura por número de WhatsApp, con límite de búsquedas.

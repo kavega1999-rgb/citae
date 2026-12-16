@@ -246,6 +246,36 @@ export type Database = {
           },
         ]
       }
+      booking_search_attempts: {
+        Row: {
+          attempted_at: string
+          business_id: string
+          caller_hash: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string
+          business_id: string
+          caller_hash: string
+          id?: never
+        }
+        Update: {
+          attempted_at?: string
+          business_id?: string
+          caller_hash?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_search_attempts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_hour_slots: {
         Row: {
           business_hours_id: string
@@ -1110,6 +1140,10 @@ export type Database = {
         Returns: boolean
       }
       resolve_booking_business: { Args: { p_slug?: string }; Returns: string }
+      search_public_appointments: {
+        Args: { p_business_id: string; p_caller: string; p_phone: string }
+        Returns: Json
+      }
       set_active_business: { Args: { p_business_id: string }; Returns: boolean }
       submit_payment_proof: {
         Args: {

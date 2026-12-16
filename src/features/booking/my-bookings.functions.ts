@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getCookie, setCookie, setResponseHeader } from '@tanstack/react-start/server';
+import { getCookie, getRequestIP, setCookie, setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import { addSaved, parseSaved, savedCookieName, serializeSaved, type MyBooking } from './my-bookings';
+import { addSaved, parseSaved, phoneDigits, savedCookieName, serializeSaved, type FoundBookings, type MyBooking } from './my-bookings';
 
 const token = z.string().regex(/^[a-f0-9]{64}$/);
 // sameSite none: the preview runs in an iframe, which drops Lax cookies. No function here changes a booking by cookie alone.
@@ -54,4 +54,25 @@ export const openMyBooking = createServerFn({ method: 'POST' })
     if (!v || v['business_id'] !== data.businessId) throw new Error('No pudimos abrir esta cita.');
     const payment = asRow(v['payment']);
     return { appointment_id: saved.id, access_token: saved.token, payment_id: '', payment_amount: Number(payment?.['amount'] ?? 0), total_amount: Number(v['total_amount'] ?? 0), payment_deadline_at: typeof v['payment_deadline_at'] === 'string' ? v['payment_deadline_at'] : '' };
+  });
+
+/** Public: read-only search of one business's appointments by the client's WhatsApp number, for a client on another device.
+ * It returns no names, ids, tokens or payment details and grants no access: every change still needs the reservation token. */
+export const searchBookings = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ businessId: z.string().uuid(), phone: z.string().max(30).refine(v => { const n = phoneDigits(v).length; return n >= 10 && n <= 15; }, 'Escribe tu número de WhatsApp completo.') }))
+  .handler(async ({ data }): Promise<FoundBookings> => {
+    setResponseHeader('Cache-Control', 'no-store');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    // The database limits how many searches one origin may run, so numbers cannot be tried in bulk.
+    const { data: found, error } = await supabaseAdmin.rpc('search_public_appointments', { p_business_id: data.businessId, p_phone: phoneDigits(data.phone), p_caller: getRequestIP({ xForwardedFor: true }) ?? '' });
+    const v = error ? null : asRow(found);
+    if (!v) throw new Error('No pudimos buscar tus citas. Inténtalo de nuevo.');
+    if (v['status'] === 'locked') return { locked: true, bookings: [] };
+    const items = Array.isArray(v['items']) ? v['items'] : [];
+    const bookings = items.flatMap((item, i): MyBooking[] => {
+      const r = asRow(item);
+      if (!r || typeof r['start_at'] !== 'string') return [];
+      return [{ id: `found-${i}`, status: String(r['status'] ?? ''), startAt: r['start_at'], professionalName: typeof r['professional_name'] === 'string' ? r['professional_name'] : null, services: Array.isArray(r['services']) ? r['services'].map(String).filter(Boolean) : [], total: Number(r['total_amount'] ?? 0) }];
+    });
+    return { locked: false, bookings };
   });

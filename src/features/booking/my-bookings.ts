@@ -2,6 +2,9 @@
 export type SavedBooking = { id: string; token: string };
 export type MyBooking = { id: string; status: string; startAt: string; professionalName: string | null; services: string[]; total: number };
 export const MAX_SAVED = 20;
+/** Result of the read-only search by WhatsApp number; `locked` means too many searches in a short time. */
+export type FoundBookings = { locked: boolean; bookings: MyBooking[] };
+export const phoneDigits = (value: string) => value.replace(/\D/g, '');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, TOKEN = /^[a-f0-9]{64}$/;
 export const savedCookieName = (businessId: string) => `agendo-citas-${businessId}`;
 /** Cookie text is `id.token` pairs joined by `~`; anything malformed is dropped. */
