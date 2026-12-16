@@ -43,7 +43,10 @@ export const notifyNewBooking = createServerFn({ method: 'POST' })
     const { data: client } = await supabaseAdmin.from('clients').select('full_name').eq('id', appt.client_id).maybeSingle();
     const { data: lines } = await supabaseAdmin.from('appointment_services').select('service_name').eq('appointment_id', appt.id).order('display_order');
     const services = (lines ?? []).map(s => s.service_name);
-    const msg = newBookingMessage({ clientName: client?.full_name ?? 'Un cliente', startAt: appt.start_at, timezone: settings?.timezone ?? 'America/Bogota', services });
+    const info = typeof booking === 'object' && !Array.isArray(booking) ? booking : {};
+    const payment = info['payment'];
+    const deposit = payment && typeof payment === 'object' && !Array.isArray(payment) ? Number(payment['amount'] ?? 0) : 0;
+    const msg = newBookingMessage({ clientName: client?.full_name ?? 'Un cliente', startAt: appt.start_at, timezone: settings?.timezone ?? 'America/Bogota', services, status: String(info['status'] ?? ''), depositAmount: Number.isFinite(deposit) ? deposit : 0 });
     const { sendBusinessPush } = await import('./push.server');
     await sendBusinessPush(supabaseAdmin, appt.business_id, { ...msg, tag: appt.id, url: '/reservas' });
     return true;

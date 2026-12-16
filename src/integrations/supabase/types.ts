@@ -899,6 +899,14 @@ export type Database = {
           total_duration_minutes: number
         }[]
       }
+      cancel_public_appointment: {
+        Args: {
+          p_appointment_id: string
+          p_min_notice_minutes?: number
+          p_token: string
+        }
+        Returns: boolean
+      }
       create_my_business: {
         Args: {
           p_activity: string

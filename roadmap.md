@@ -1,5 +1,11 @@
 # Agendo visual redesign
 
+## Booking alerts, client cancellation and receipt image
+- [ ] New-booking alert and client screen say "anticipo pendiente" or "reserva confirmada".
+- [ ] Client can cancel their own appointment; owner is alerted; the slot is freed.
+- [ ] Owner sets, in Negocio, how long before the appointment clients may still cancel.
+- [ ] Client can download a receipt image of the booking.
+
 ## Deposit proof alerts
 - [x] Push alert to the owner when a client registers a deposit proof, opening Pagos; client button to notify the business by WhatsApp with a prefilled message; pending-proof count on Agenda, the Pagos tab and Inicio. 102 tests pass.
 - [ ] Verify the alert on a real owner device and a real proof upload: needs the published app, an owner with alerts enabled and a genuine booking.

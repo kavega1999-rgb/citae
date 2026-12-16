@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { CANCEL_NOTICE_MINUTES } from './booking-utils';
 const credentials = z.object({ appointmentId: z.string().uuid(), token: z.string().regex(/^[a-f0-9]{64}$/), extension: z.enum(['jpg','png','pdf']) });
 export const registerProof = createServerFn({ method: 'POST' })
  .inputValidator(z.object({ appointmentId: z.string().uuid(), token: z.string().regex(/^[a-f0-9]{64}$/), path: z.string() }).refine(v => new RegExp(`^${v.appointmentId}/[a-f0-9-]{36}\\.(jpg|png|pdf)$`).test(v.path), 'Ruta de comprobante inválida.'))
@@ -37,3 +38,19 @@ export const prepareProofUpload = createServerFn({ method: 'POST' }).inputValida
  const { data: signed, error: uploadError } = await supabaseAdmin.storage.from('payment-proofs').createSignedUploadUrl(path);
  if(uploadError) throw new Error(uploadError.message); return { path, token: signed.token };
 });
+// Public: the client cancels their own appointment, authorized only by the reservation's secret token.
+export const cancelBooking = createServerFn({ method: 'POST' })
+ .inputValidator(z.object({ appointmentId: z.string().uuid(), token: z.string().regex(/^[a-f0-9]{64}$/) }))
+ .handler(async ({ data }) => {
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  // The RPC validates the token, the status and the cancellation deadline atomically.
+  const { data: done, error } = await supabaseAdmin.rpc('cancel_public_appointment', { p_appointment_id: data.appointmentId, p_token: data.token, p_min_notice_minutes: CANCEL_NOTICE_MINUTES });
+  if (error) throw new Error(error.message);
+  if (!done) throw new Error('No pudimos cancelar la cita.');
+  // The cancellation is saved: a failed owner alert must never fail the client's action.
+  try {
+   const { notifyBookingCancelled } = await import('@/features/notifications/push.server');
+   await notifyBookingCancelled(supabaseAdmin, data.appointmentId);
+  } catch (e) { console.error('No se pudo avisar al negocio de la cancelación', e); }
+  return true;
+ });

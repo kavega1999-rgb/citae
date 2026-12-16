@@ -1,5 +1,5 @@
 import type { supabaseAdmin } from '@/integrations/supabase/client.server';
-import { proofReceivedMessage } from './push-message';
+import { bookingCancelledMessage, proofReceivedMessage } from './push-message';
 
 type Db = typeof supabaseAdmin;
 export type PushNotice = { title: string; body: string; tag: string; url: string };
@@ -26,4 +26,14 @@ export async function notifyProofReceived(db: Db, appointmentId: string, amount:
   const { data: client } = await db.from('clients').select('full_name').eq('id', appt.client_id).maybeSingle();
   const msg = proofReceivedMessage({ clientName: client?.full_name ?? 'Un cliente', amount, startAt: appt.start_at, timezone: settings?.timezone ?? 'America/Bogota' });
   return sendBusinessPush(db, appt.business_id, { ...msg, tag: `proof-${appt.id}`, url: '/pagos' });
+}
+
+/** Tells the owner a client cancelled their own appointment. Call only after the cancellation was saved. */
+export async function notifyBookingCancelled(db: Db, appointmentId: string) {
+  const { data: appt } = await db.from('appointments').select('id, business_id, client_id, start_at').eq('id', appointmentId).maybeSingle();
+  if (!appt) return 0;
+  const { data: settings } = await db.from('business_settings').select('timezone').eq('business_id', appt.business_id).maybeSingle();
+  const { data: client } = await db.from('clients').select('full_name').eq('id', appt.client_id).maybeSingle();
+  const msg = bookingCancelledMessage({ clientName: client?.full_name ?? 'Un cliente', startAt: appt.start_at, timezone: settings?.timezone ?? 'America/Bogota' });
+  return sendBusinessPush(db, appt.business_id, { ...msg, tag: `cancel-${appt.id}`, url: '/reservas' });
 }

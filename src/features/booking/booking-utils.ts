@@ -36,3 +36,35 @@ export function proofNoticeText(input: { clientName?: string; amount: number; st
   lines.push('Quedo pendiente de la confirmación de mi reserva.');
   return lines.join('\n');
 }
+
+/** Minutes before the appointment until which a client may cancel on their own. */
+export const CANCEL_NOTICE_MINUTES = 0;
+/** A client may cancel a live booking (awaiting payment, under review or confirmed) until the deadline before it starts. */
+export function canClientCancel(status: string, startAt: string, now = Date.now()) {
+  const start = Date.parse(startAt);
+  return ['pending_payment', 'pending_verification', 'confirmed'].includes(status) && !Number.isNaN(start) && start > now + CANCEL_NOTICE_MINUTES * 60_000;
+}
+/** What the client reads right after booking: whether the appointment is fully reserved or still waits for its deposit. */
+export function bookingHeadline(status: string) {
+  if (status === 'confirmed') return { title: 'Reserva confirmada', text: 'Tu cita quedó reservada por completo. Te esperamos.' };
+  if (status === 'pending_payment') return { title: 'Reserva con anticipo pendiente', text: 'Tu reserva aún no está activa: paga el anticipo y envía el comprobante. Se activa cuando el negocio verifique tu pago.' };
+  if (status === 'pending_verification') return { title: 'Anticipo en revisión', text: 'Recibimos tu comprobante. Tu reserva se activa cuando el negocio verifique tu pago.' };
+  if (status === 'cancelled') return { title: 'Cita cancelada', text: 'Esta cita fue cancelada y su horario quedó libre. Si ya habías pagado el anticipo, acuerda la devolución con el negocio.' };
+  if (status === 'expired') return { title: 'Reserva vencida', text: 'Se venció el plazo para pagar el anticipo. Puedes hacer una nueva reserva.' };
+  return { title: 'Tu reserva', text: '' };
+}
+const pesos = (n: number) => `$${new Intl.NumberFormat('es-CO').format(n)}`;
+/** Text of the downloadable booking receipt image; never includes access tokens or payment identifiers. */
+export function receiptContent(input: { businessName: string; status: string; startAt: string; timezone: string; clientName?: string; professionalName?: string; services: string[]; total: number; deposit: number; depositApproved: boolean }) {
+  const rows: [string, string][] = [];
+  if (input.clientName?.trim()) rows.push(['Cliente', input.clientName.trim()]);
+  rows.push(['Fecha y hora', formatBookingDate(input.startAt, input.timezone)]);
+  if (input.professionalName) rows.push(['Con', input.professionalName]);
+  if (input.services.length) rows.push(['Servicios', input.services.join(', ')]);
+  rows.push(['Total', pesos(input.total)]);
+  if (input.deposit > 0) {
+    rows.push([input.depositApproved ? 'Anticipo recibido' : 'Anticipo por verificar', pesos(input.deposit)]);
+    rows.push([input.depositApproved ? 'Saldo por pagar' : 'Saldo tras el anticipo', pesos(Math.max(0, input.total - input.deposit))]);
+  } else rows.push(['Pago', 'En el establecimiento']);
+  return { business: input.businessName, title: 'Comprobante de reserva', status: bookingHeadline(input.status).title, confirmed: input.status === 'confirmed', rows };
+}
