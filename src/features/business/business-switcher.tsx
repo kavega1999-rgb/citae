@@ -22,7 +22,7 @@ export function BusinessSwitcher({ showCreate = false }: { showCreate?: boolean 
       {businesses.data.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
     </select>}
     {businesses.data?.length === 1 && <p className="min-w-0 flex-1 truncate text-sm font-medium sm:hidden">{businesses.data[0]?.name}</p>}
-    {showCreate && <Button variant="outline" onClick={() => setCreating(true)}><Plus />Nuevo negocio</Button>}
+    {showCreate && <Button variant="outline" aria-label="Nuevo negocio" title="Nuevo negocio" className="max-sm:size-11 max-sm:shrink-0 max-sm:px-0" onClick={() => setCreating(true)}><Plus /><span className="hidden sm:inline">Nuevo negocio</span></Button>}
     <Dialog open={creating} onOpenChange={setCreating}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogTitle className="sr-only">Nuevo negocio</DialogTitle><DialogDescription className="sr-only">Crea otro negocio en tu cuenta.</DialogDescription>
       <BusinessOnboarding onCreated={async () => { setCreating(false); await reload(); toast.success('Negocio creado'); await navigate({ to: '/configuracion', search: { guia: true, tema: 'identidad' } }); }} />
     </DialogContent></Dialog>

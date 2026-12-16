@@ -171,11 +171,17 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; }
 /* Groups of buttons: natural width on wide screens, tidy full-width rows on phones. */
 .action-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 @media (max-width: 639px) {
-  .action-row > * { flex-grow: 1; }
+  /* Equal-width buttons, two per row; a lone last one takes the whole row. */
+  .action-row > * { flex: 1 1 8.5rem; }
+  .action-row > div, .action-row > .basis-full { flex-basis: 100%; }
   .action-row > div > button { width: 100%; justify-content: center; }
   /* 16px keeps iPhones from zooming the page when a field is focused. */
   input, select, textarea { font-size: 16px; }
 }
+/* Date and time fields keep the size of their box on phones instead of the browser's own wider control. */
+input[type="date"], input[type="time"], input[type="datetime-local"] { appearance: none; min-width: 0; text-align: left; }
+input::-webkit-date-and-time-value { text-align: left; }
+input::-webkit-datetime-edit { flex: 1; }
 .admin-content h2 { font-size: 1.25rem; line-height: 1.5; }
 .admin-content article h3 { font-size: 1rem; }
 .admin-content table th { background: var(--muted); padding: 0.85rem 1rem; color: var(--muted-foreground); font-size: 0.75rem; }
