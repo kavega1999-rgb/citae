@@ -939,6 +939,7 @@ export type Database = {
         Args: { p_appointment_id: string; p_token: string }
         Returns: boolean
       }
+      canonical_phone: { Args: { p_phone: string }; Returns: string }
       create_my_business: {
         Args: {
           p_activity: string
