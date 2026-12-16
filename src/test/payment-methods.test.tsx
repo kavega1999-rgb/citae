@@ -7,7 +7,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: vi.fn() } })
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 afterEach(cleanup);
 const row = { id: 'settings', business_name: 'Negocio de prueba', timezone: 'America/Bogota', requires_deposit: true, deposit_percentage: 30, hold_minutes: 60, buffer_minutes: 15, nequi_number: '3001234567' };
-const pick = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const pick = (name: string) => fireEvent.click(screen.getByRole('switch', { name: `Recibir por ${name}` }));
 const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Guardar configuración' }));
 
 it('lets the owner activate several deposit methods, including the Bre-B key', async () => {

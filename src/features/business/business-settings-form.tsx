@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -68,19 +67,24 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
         <Field label="Plazo para pagar (minutos)"><Input name="hold_minutes" type="number" min={1} required defaultValue={row?.hold_minutes ?? 60} /></Field>
         <div role="group" aria-label="Medios de pago del anticipo" className="sm:col-span-2">
           <p className="text-sm font-medium">¿Por dónde recibes el anticipo?</p>
-          <p className="mt-1 text-xs text-muted-foreground">Toca uno o varios. Tu cliente elige entre los que actives.</p>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{PAYMENT_CHOICES.map(([id, label]) => <button type="button" key={id} aria-pressed={has(id)} onClick={() => { setMissing(false); setPicked(p => p.includes(id) ? p.filter(v => v !== id) : [...p, id]); }} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${has(id) ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:border-primary'}`}>{has(id) && <Check size={16} className="shrink-0" />}{label}</button>)}</div>
-          {missing && <p role="alert" className="mt-3 text-sm text-destructive">Elige al menos un medio de pago o desactiva el anticipo.</p>}
+          <p className="mt-1 text-xs text-muted-foreground">Activa uno o varios. Tu cliente elige entre los que actives.</p>
+          <ul className="mt-3 space-y-2">{PAYMENT_CHOICES.map(([id, label]) => <li key={id} className={`rounded-xl border p-3 transition-colors ${has(id) ? 'border-primary bg-accent/40' : 'border-border bg-background'}`}>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <span className="min-w-0 text-sm font-medium">{label}</span>
+              <Switch checked={has(id)} aria-label={`Recibir por ${label}`} onCheckedChange={on => { setMissing(false); setPicked(p => on ? [...p.filter(v => v !== id), id] : p.filter(v => v !== id)); }} />
+            </div>
+            {has(id) && id === 'nequi' && <Input className="mt-3" name="nequi_number" aria-label="Número Nequi" placeholder="Número de celular Nequi" inputMode="tel" required maxLength={30} defaultValue={row?.nequi_number ?? ''} />}
+            {has(id) && id === 'daviplata' && <Input className="mt-3" name="daviplata_number" aria-label="Número Daviplata" placeholder="Número de celular Daviplata" inputMode="tel" required maxLength={30} defaultValue={row?.daviplata_number ?? ''} />}
+            {has(id) && id === 'breb' && <Input className="mt-3" name="breb_key" aria-label="Llave Bre-B" placeholder="Tu llave: celular, cédula, correo o código" required minLength={3} maxLength={100} defaultValue={row?.breb_key ?? ''} />}
+            {has(id) && id === 'bank' && <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <Input name="bank_name" aria-label="Banco" placeholder="Banco" required defaultValue={row?.bank_name ?? ''} />
+              <Input name="account_type" aria-label="Tipo de cuenta" placeholder="Ahorros o corriente" defaultValue={row?.account_type ?? ''} />
+              <Input name="account_number" aria-label="Número de cuenta" placeholder="Número de cuenta" required defaultValue={row?.account_number ?? ''} />
+              <Input name="account_holder" aria-label="Titular" placeholder="Titular" defaultValue={row?.account_holder ?? ''} />
+            </div>}
+          </li>)}</ul>
+          {missing && <p role="alert" className="mt-3 text-sm text-destructive">Activa al menos un medio de pago o desactiva el anticipo.</p>}
         </div>
-        {has('nequi') && <Field label="Número Nequi"><Input name="nequi_number" inputMode="tel" required maxLength={30} defaultValue={row?.nequi_number ?? ''} /></Field>}
-        {has('daviplata') && <Field label="Número Daviplata"><Input name="daviplata_number" inputMode="tel" required maxLength={30} defaultValue={row?.daviplata_number ?? ''} /></Field>}
-        {has('breb') && <Field label="Llave Bre-B" wide><Input name="breb_key" required minLength={3} maxLength={100} defaultValue={row?.breb_key ?? ''} placeholder="Celular, cédula, correo o código" /></Field>}
-        {has('bank') && <>
-          <Field label="Banco"><Input name="bank_name" required defaultValue={row?.bank_name ?? ''} /></Field>
-          <Field label="Tipo de cuenta"><Input name="account_type" defaultValue={row?.account_type ?? ''} placeholder="Ahorros o corriente" /></Field>
-          <Field label="Número de cuenta"><Input name="account_number" required defaultValue={row?.account_number ?? ''} /></Field>
-          <Field label="Titular"><Input name="account_holder" defaultValue={row?.account_holder ?? ''} /></Field>
-        </>}
         {picked.length > 0 && <Field label="Indicaciones para el cliente (opcional)" wide><Textarea name="payment_instructions" defaultValue={row?.payment_instructions ?? ''} /></Field>}
         <p className="rounded-md bg-accent px-4 py-3 text-sm sm:col-span-2">Tu cliente verá que su reserva se activa cuando verifiques el pago.</p>
       </>}
