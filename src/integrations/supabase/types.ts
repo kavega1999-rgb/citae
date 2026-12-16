@@ -26,6 +26,7 @@ export type Database = {
           service_name: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           appointment_id: string
           business_id?: string
@@ -108,6 +109,7 @@ export type Database = {
           total_amount: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token_hash?: string | null
           admin_notes?: string | null
@@ -199,6 +201,7 @@ export type Database = {
           reason: string | null
           start_at: string
         }
+        ComputedFields: never
         Insert: {
           business_id?: string
           created_at?: string
@@ -252,6 +255,7 @@ export type Database = {
           id: string
           slot_time: string
         }
+        ComputedFields: never
         Insert: {
           business_hours_id: string
           business_id?: string
@@ -305,6 +309,7 @@ export type Database = {
           updated_at: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           business_id?: string
           closes_at: string
@@ -362,6 +367,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_holder?: string | null
           account_number?: string | null
@@ -430,6 +436,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activity?: string
           agenda_mode?: string
@@ -469,6 +476,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           business_id?: string
           created_at?: string
@@ -515,6 +523,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           appointment_id: string
@@ -587,6 +596,7 @@ export type Database = {
           updated_at: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           business_id?: string
           closes_at: string
@@ -625,6 +635,7 @@ export type Database = {
           professional_id: string
           service_id: string
         }
+        ComputedFields: never
         Insert: {
           business_id?: string
           created_at?: string
@@ -668,6 +679,7 @@ export type Database = {
           specialty: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           business_id?: string
           created_at?: string
@@ -709,6 +721,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active_business_id?: string | null
           created_at?: string
@@ -745,6 +758,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           business_id: string
@@ -786,6 +800,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           business_id?: string
           created_at?: string
@@ -829,6 +844,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -925,9 +941,12 @@ export type Database = {
           total_amount: number
         }[]
       }
-      current_business_id: { Args: never; Returns: string }
+      current_business_id: { Args: Record<PropertyKey, never>; Returns: string }
       delete_my_business: { Args: { p_business_id: string }; Returns: boolean }
-      expire_pending_appointments: { Args: never; Returns: number }
+      expire_pending_appointments: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_available_slots: {
         Args: {
           p_business_slug?: string
@@ -943,7 +962,7 @@ export type Database = {
         }[]
       }
       get_my_business: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           activity: string
           agenda_mode: string
@@ -1034,9 +1053,9 @@ export type Database = {
           total_duration_minutes: number
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_my_businesses: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           is_active: boolean
