@@ -1,6 +1,11 @@
 # Agendo visual redesign
 
 ## Independent professional and simpler forms
+- [x] Hide list-order inputs while preserving existing values.
+- [x] Automatically create one professional for independent businesses, assign services and use the business schedule; rolled-back SQL rules pass.
+- [ ] Verify rules and mobile/desktop forms.
+
+## Independent professional and simpler forms
 - [ ] Hide list-order inputs while preserving existing values.
 - [ ] Automatically create one professional for independent businesses, assign services and use the business schedule.
 - [ ] Verify rules and mobile/desktop forms.

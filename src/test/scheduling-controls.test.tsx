@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ save: vi.fn(), remove: vi.fn(), load: vi.fn(), move: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock('@/features/admin/admin.functions', () => ({ saveAdmin: mocks.save, deleteAdmin: mocks.remove }));
+vi.mock('@/features/admin/admin.functions', () => ({ saveAdmin: mocks.save, deleteAdmin: mocks.remove, setBusinessWeek: mocks.save }));
 vi.mock('@/features/admin/scheduling.functions', () => ({ loadRescheduleSlots: mocks.load, moveAppointment: mocks.move }));
 import { BusinessSchedule, ClosuresSection, RescheduleButton } from '@/features/admin/scheduling-controls';
 const pro = '11111111-1111-4111-8111-111111111111';
