@@ -20,10 +20,10 @@ async function invalidate(qc: ReturnType<typeof useQueryClient>) {
   await Promise.all([['admin-data'],['admin-professionals'],['available-slots'],['public-hours'],['reschedule-slots']].map(queryKey => qc.invalidateQueries({ queryKey })));
 }
 
-export function BusinessSchedule({ data }: { data: Data }) {
+export function BusinessSchedule({ data, solo = false }: { data: Data; solo?: boolean }) {
   const qc = useQueryClient(), saveWeek = useServerFn(setBusinessWeek);
-  const days = businessSchedule(data.professionals, data.professionalHours, data.hours);
-  const hasProfessionals = data.professionals.some(p => p.is_active);
+  const days = businessSchedule(solo ? [] : data.professionals, solo ? [] : data.professionalHours, data.hours);
+  const hasProfessionals = !solo && data.professionals.some(p => p.is_active);
   return <section className="mt-8 border-t border-border pt-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl">Horario del negocio</h2>{!hasProfessionals && <WeekEditor title="Horario del negocio" rows={data.hours.filter(h => h.is_active)} onSave={async rows => { try { await saveWeek({ data: { hours: rows.map(r => ({ ...r })) } }); await invalidate(qc); toast.success('Horario guardado'); return true; } catch (e) { toast.error(errorText(e)); return false; } }} />}</div>{hasProfessionals && <p className="mt-2 text-sm text-muted-foreground">Se arma con el horario de cada profesional. Configura cada semana en «Horarios por profesional», más abajo.</p>}<dl className="mt-4 grid gap-x-8 divide-y divide-border sm:grid-cols-2">{days.map(d => <div key={d.weekday} className="flex items-start justify-between gap-4 py-3 text-sm"><dt className="font-medium">{DAYS[d.weekday]}</dt><dd className="text-right text-muted-foreground">{d.ranges.length ? d.ranges.map(r => `${r.opens_at} – ${r.closes_at}`).join(' · ') : 'Cerrado'}</dd></div>)}</dl></section>;
 }
 

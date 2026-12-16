@@ -15,12 +15,12 @@ export function setupStep(key: string) {
   return Math.max(0, index);
 }
 
-export function BusinessSetupHeader({ topic }: { topic: string }) {
+export function BusinessSetupHeader({ topic, solo = false }: { topic: string; solo?: boolean }) {
   const index = setupStep(topic), step = SETUP_STEPS[index]!;
   return <section aria-label="Configuración guiada" className="mt-6 rounded-xl border border-border bg-card p-5">
     <div className="flex items-center justify-between gap-3"><p className="text-sm font-medium text-primary">Configura tu negocio · Paso {index + 1} de 5</p>{step.key === 'servicios' ? <Link to="/servicios" className="text-xs text-muted-foreground underline">Salir de la guía</Link> : <Link to="/configuracion" search={{ tema: step.key }} className="text-xs text-muted-foreground underline">Salir de la guía</Link>}</div>
     <div className="mt-3 flex gap-2" aria-hidden="true">{SETUP_STEPS.map((s, i) => <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i <= index ? 'bg-primary' : 'bg-muted'}`} />)}</div>
-    <h2 className="mt-4 font-display text-xl">{step.label}</h2><p className="mt-1 text-sm text-muted-foreground">{step.hint}</p>
+    <h2 className="mt-4 font-display text-xl">{step.label}</h2><p className="mt-1 text-sm text-muted-foreground">{solo && topic === 'profesionales' ? 'Tu perfil profesional ya está creado. Puedes personalizar su nombre y foto.' : solo && topic === 'horarios' ? 'Configura tu semana una sola vez: este horario se aplica automáticamente a tu perfil profesional.' : solo && topic === 'servicios' ? 'Crea tus servicios: se asignan automáticamente a tu único profesional.' : step.hint}</p>
     <p className="mt-3 text-xs text-muted-foreground">Guarda los cambios de este apartado antes de continuar. Avanzar no guarda automáticamente.</p>
   </section>;
 }

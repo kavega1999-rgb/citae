@@ -44,9 +44,9 @@ export function BusinessOnboarding({ onCreated }: { onCreated: () => Promise<unk
         {link && link.length < 3 && <p className="mt-2 text-xs text-destructive">El enlace necesita al menos 3 caracteres. Escribe un nombre más largo o personalízalo.</p>}
       </div>
       <fieldset><legend className="mb-3 text-sm">Modalidad</legend><div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex min-h-11 items-center gap-3 rounded-md border border-input p-3 text-sm"><input type="radio" className="accent-primary" name="mode" value="business" defaultChecked />Negocio</label>
-        <label className="flex min-h-11 items-center gap-3 rounded-md border border-input p-3 text-sm"><input type="radio" className="accent-primary" name="mode" value="solo" />Profesional independiente</label>
-      </div></fieldset>
+        <label className="flex min-h-11 items-center gap-3 rounded-md border border-input p-3 text-sm"><input type="radio" className="accent-primary" name="mode" value="business" defaultChecked />Negocio con varios profesionales</label>
+        <label className="flex min-h-11 items-center gap-3 rounded-md border border-input p-3 text-sm"><input type="radio" className="accent-primary" name="mode" value="solo" />Profesional independiente (una persona)</label>
+      </div><p className="mt-2 text-xs text-muted-foreground">Si trabajas por tu cuenta, creamos tu único perfil profesional y usamos el horario del negocio.</p></fieldset>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={busy || link.length < 3} className="w-full">{busy ? 'Creando negocio…' : 'Crear mi negocio'}</Button>
     </form>

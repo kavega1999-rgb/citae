@@ -43,10 +43,14 @@ export const saveProfessional = createServerFn({ method: 'POST' }).middleware([r
     const business = await businessId(context.supabase);
     ensureOwnPath(data.photo_path, business);
     const db = context.supabase;
+    const mode = await db.from('businesses').select('agenda_mode').eq('id', business).single();
+    if (mode.error) throw new Error(mode.error.message);
     const { id: proId, service_ids, ...values } = data;
     const saved = await (proId ? db.from('professionals').update(values).eq('id', proId) : db.from('professionals').insert(values)).select('id').single();
     if (saved.error) throw new Error(saved.error.message);
     const pid = saved.data.id;
+    // Independent profiles keep automatic service assignments; never clear them on profile edits.
+    if (mode.data.agenda_mode === 'solo') return pid;
     const cleared = await db.from('professional_services').delete().eq('professional_id', pid);
     if (cleared.error) throw new Error(cleared.error.message);
     if (service_ids.length) {
