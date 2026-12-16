@@ -3,7 +3,7 @@ self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
   event.waitUntil(self.registration.showNotification(data.title || 'Nueva reserva', {
-    body: data.body || 'Tienes una nueva reserva en CITAE.',
+    body: data.body || 'Tienes una nueva reserva en Agendo.',
     icon: '/icon-192.png', badge: '/icon-192.png', tag: data.tag, data: { url: data.url || '/reservas' },
   }));
 });

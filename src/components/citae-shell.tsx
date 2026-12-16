@@ -18,27 +18,27 @@ export function sectionOf(view: AdminView) {
 }
 
 export function pageHead(title: string, description: string) {
-  return { meta: [{ title: `${title} · CITAE` }, { name: "description", content: description }, { property: "og:title", content: `${title} · CITAE` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
+  return { meta: [{ title: `${title} · Agendo` }, { name: "description", content: description }, { property: "og:title", content: `${title} · Agendo` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] };
 }
 
-export function Wordmark({ small = false }: { small?: boolean }) { return <span className={`font-display font-semibold leading-none ${small ? "text-base text-foreground" : "text-[26px]"}`}>CITAE<span className="text-gold">.</span></span>; }
+export function Wordmark({ small = false }: { small?: boolean }) { return <span className={`font-display font-semibold leading-none ${small ? "text-base text-foreground" : "text-[26px]"}`}>Agendo<span className="text-gold">.</span></span>; }
 
 export function AdminPage({ view = "Resumen" }: { view?: AdminView }) {
   const current = sectionOf(view);
   return <div className="min-h-screen bg-background font-sans">
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-sidebar px-5 py-7 lg:flex">
-      <Link to="/" aria-label="CITAE, inicio"><Wordmark /></Link>
+      <Link to="/" aria-label="Agendo, inicio"><Wordmark /></Link>
       <p className="mt-2 text-[11px] text-muted-foreground">Tu tiempo, mejor organizado.</p>
       <nav aria-label="Secciones" className="mt-8 space-y-1">{sections.map(({ label, to, icon: Icon }) => { const active = label === current.label; return <Button key={to} asChild variant="ghost" className={`h-12 w-full justify-start px-3 font-medium ${active ? "bg-accent text-primary" : "text-muted-foreground"}`}><Link to={to} aria-current={active ? "page" : undefined}><Icon strokeWidth={1.5} /><span>{label}</span>{active && <span className="ml-auto size-1.5 rounded-full bg-primary" />}</Link></Button>; })}</nav>
-      <div className="mt-auto pt-12"><Button asChild variant="outline" className="h-11 w-full justify-between bg-card font-normal shadow-none"><Link to="/configuracion">Mi enlace de reservas<ArrowUpRight /></Link></Button><div className="mt-6 flex items-center gap-2 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full bg-gold" />CITAE · Espacio de trabajo</div></div>
+      <div className="mt-auto pt-12"><Button asChild variant="outline" className="h-11 w-full justify-between bg-card font-normal shadow-none"><Link to="/configuracion">Mi enlace de reservas<ArrowUpRight /></Link></Button><div className="mt-6 flex items-center gap-2 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full bg-gold" />Agendo · Espacio de trabajo</div></div>
     </aside>
     <div className="lg:pl-64">
-      <header className="flex h-14 items-center border-b border-border bg-card px-5 lg:hidden"><Link to="/" aria-label="CITAE, inicio"><Wordmark small /></Link></header>
+      <header className="flex h-14 items-center border-b border-border bg-card px-5 lg:hidden"><Link to="/" aria-label="Agendo, inicio"><Wordmark small /></Link></header>
       <main className="mx-auto max-w-[1280px] px-5 pb-28 pt-6 md:px-10 lg:pb-10 lg:pt-9">
         <div className="mb-6 min-w-0"><h1 className="font-display text-2xl leading-tight sm:text-3xl">{current.label}</h1><p className="mt-1 text-sm text-muted-foreground">{current.hint}</p></div>
         {current.tabs.length > 1 && <nav aria-label={`Paneles de ${current.label}`} className="mb-6 grid rounded-xl border border-border bg-muted p-1" style={{ gridTemplateColumns: `repeat(${current.tabs.length}, minmax(0, 1fr))` }}>{current.tabs.map((t) => { const active = t.view === view; return <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined} className={`flex min-h-10 items-center justify-center truncate rounded-lg px-2 text-sm font-medium transition-colors ${active ? "bg-card text-primary" : "text-muted-foreground hover:text-foreground"}`}>{t.label}</Link>; })}</nav>}
         <div className="admin-content"><AdminContent view={view} /></div>
-        <footer className="mt-10 border-t border-border pt-5 text-[11px] text-muted-foreground">CITAE · Tu tiempo, mejor organizado.</footer>
+        <footer className="mt-10 border-t border-border pt-5 text-[11px] text-muted-foreground">Agendo · Tu tiempo, mejor organizado.</footer>
       </main>
     </div>
     <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">

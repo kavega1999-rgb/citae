@@ -1,4 +1,8 @@
-# CITAE visual redesign
+# Agendo visual redesign
+
+## Agendo rebrand
+- [x] Update visible branding, page metadata, installable app name and A-based icons; preserve business links and saved reservation access.
+- [x] Verify brand in desktop/mobile preview, registration page, app metadata and served icons; 79 tests pass and preview build OK. Physical-device installation remains untested.
 
 ## General-public look and fast experience
 - [x] Neutral base palette with quick color palettes per business.

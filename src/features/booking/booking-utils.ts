@@ -22,6 +22,6 @@ const icsText = (v: string) => v.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n')
 export function calendarEntry(event: { id: string; title: string; start: string; end: string; details?: string }) {
   const dates = `${stamp(event.start)}/${stamp(event.end)}`;
   const google = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: event.title, dates, ...(event.details ? { details: event.details } : {}) }).toString()}`;
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CITAE//Reservas//ES', 'BEGIN:VEVENT', `UID:${event.id}@citae`, `DTSTAMP:${stamp(event.start)}`, `DTSTART:${stamp(event.start)}`, `DTEND:${stamp(event.end)}`, `SUMMARY:${icsText(event.title)}`, ...(event.details ? [`DESCRIPTION:${icsText(event.details)}`] : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Agendo//Reservas//ES', 'BEGIN:VEVENT', `UID:${event.id}@citae`, `DTSTAMP:${stamp(event.start)}`, `DTSTART:${stamp(event.start)}`, `DTEND:${stamp(event.end)}`, `SUMMARY:${icsText(event.title)}`, ...(event.details ? [`DESCRIPTION:${icsText(event.details)}`] : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   return { google, ics };
 }

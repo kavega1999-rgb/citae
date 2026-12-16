@@ -1,6 +1,6 @@
-# Citae
+# Agendo
 
-Spa Studio
+Plataforma de reservas para negocios de citas.
 
 This project was built with [Lovable](https://lovable.dev).
 

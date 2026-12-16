@@ -5,12 +5,12 @@ import { Wordmark, pageHead } from '@/components/citae-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-export const Route = createFileRoute('/registro')({ head: () => pageHead('Registra tu negocio', 'Crea tu cuenta de CITAE y organiza las citas de tu negocio con un enlace propio.'), component: Registration });
+export const Route = createFileRoute('/registro')({ head: () => pageHead('Registra tu negocio', 'Crea tu cuenta de Agendo y organiza las citas de tu negocio con un enlace propio.'), component: Registration });
 function Registration() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [confirmation, setConfirmation] = useState(false);
-  return <main className="mx-auto max-w-md px-5 py-12"><Link to="/" aria-label="CITAE, inicio"><Wordmark /></Link>
-    <h1 className="mt-10 font-display text-3xl">Tu negocio en CITAE</h1>
+  return <main className="mx-auto max-w-md px-5 py-12"><Link to="/" aria-label="Agendo, inicio"><Wordmark /></Link>
+    <h1 className="mt-10 font-display text-3xl">Tu negocio en Agendo</h1>
     {confirmation ? <p role="status" className="mt-6">Revisa tu correo para confirmar tu cuenta. Después, inicia sesión para configurar tu negocio.</p> : <form className="mt-7 space-y-5" onSubmit={async event => {
       event.preventDefault(); setBusy(true); setError('');
       const form = new FormData(event.currentTarget);
