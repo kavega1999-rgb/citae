@@ -1,5 +1,9 @@
 # Agendo visual redesign
 
+## Client "Mis citas" on the booking link
+- [x] Clients see upcoming and past appointments made from their device and open them to pay, cancel or download the receipt.
+- [ ] Verify with a real booking on the published app.
+
 ## Phone-first pass and Kei Spa test business
 - [x] Owner panel on phones: compact top bar, today's appointments first on Inicio, full-width action rows, payments and clients as cards, sideways topic chips in Negocio, 16px fields. Client booking scrolls to the times after picking a day. Checked at 390 px with sample data; 109 tests pass.
 - [x] Test business Kei Spa (solo, professional Keila Vega, 5 services, 30% deposit, 4 payment methods with placeholder details) in the kavega1999 account; one account can now really own several businesses.
