@@ -350,6 +350,7 @@ export type Database = {
           account_number: string | null
           account_type: string | null
           bank_name: string | null
+          breb_key: string | null
           buffer_minutes: number
           business_id: string
           business_name: string
@@ -374,6 +375,7 @@ export type Database = {
           account_number?: string | null
           account_type?: string | null
           bank_name?: string | null
+          breb_key?: string | null
           buffer_minutes?: number
           business_id?: string
           business_name?: string
@@ -397,6 +399,7 @@ export type Database = {
           account_number?: string | null
           account_type?: string | null
           bank_name?: string | null
+          breb_key?: string | null
           buffer_minutes?: number
           business_id?: string
           business_name?: string
@@ -1002,6 +1005,7 @@ export type Database = {
           account_number: string
           account_type: string
           bank_name: string
+          breb_key: string
           buffer_minutes: number
           business_name: string
           cancellation_policy: string

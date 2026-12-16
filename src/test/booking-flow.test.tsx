@@ -11,7 +11,7 @@ afterEach(()=>{cleanup();vi.clearAllMocks();localStorage.clear();});
 const dayButtons=()=>within(screen.getByRole('group',{name:'Fecha'})).getAllByRole('button').filter(b=>b.hasAttribute('aria-pressed')) as HTMLButtonElement[];
 const pickDay=async()=>{await waitFor(()=>expect(dayButtons().some(b=>!b.disabled)).toBe(true));const day=dayButtons().find(b=>!b.disabled);if(!day)throw new Error('no day');fireEvent.click(day);};
 const slotCalls=()=>vi.mocked(supabase.rpc).mock.calls.filter(([name])=>name==='get_available_slots');
-const settings={business_name:'Test only',timezone:'America/Bogota',currency:'COP',deposit_percentage:30,buffer_minutes:15,hold_minutes:60,payment_instructions:null,nequi_number:'test',daviplata_number:null,bank_name:null,account_type:null,account_number:null,account_holder:null,requires_deposit:true,cancellation_policy:'',contact_whatsapp:null};
+const settings={business_name:'Test only',timezone:'America/Bogota',currency:'COP',deposit_percentage:30,buffer_minutes:15,hold_minutes:60,payment_instructions:null,nequi_number:'test',daviplata_number:null,bank_name:null,account_type:null,account_number:null,account_holder:null,breb_key:null,requires_deposit:true,cancellation_policy:'',contact_whatsapp:null};
 const slot={slot_start:'2026-11-12T14:00:00Z',slot_end:'2026-11-12T14:45:00Z',total_amount:25000,total_duration_minutes:45};
 function mockRpc(pros:unknown[],created?:unknown){vi.mocked(supabase.rpc).mockImplementation(((name:string)=>Promise.resolve({data:name==='get_public_professionals'?pros:name==='get_available_slots'?[slot]:[created],error:null})) as never);}
 describe('booking flow',()=>{

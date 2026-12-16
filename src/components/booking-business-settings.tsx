@@ -5,10 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 type SettingsRow = Database["public"]["Functions"]["get_public_booking_settings"]["Returns"][number];
-type PaymentField = "payment_instructions" | "nequi_number" | "daviplata_number" | "bank_name" | "account_type" | "account_number" | "account_holder";
+type PaymentField = "payment_instructions" | "nequi_number" | "daviplata_number" | "bank_name" | "account_type" | "account_number" | "account_holder" | "breb_key";
 export type PublicBookingSettings = Omit<SettingsRow, PaymentField | "contact_whatsapp"> & {
   [K in PaymentField | "contact_whatsapp"]: string | null;
 };
+
+/** Shown wherever the client chooses or makes the deposit payment. */
+export const ACTIVATION_NOTICE = "Tu reserva se activa cuando el negocio verifique tu pago.";
 
 export async function fetchPublicBookingSettings(slug?: string): Promise<PublicBookingSettings | null> {
   const { data, error } = slug ? await supabase.rpc("get_public_booking_settings", { p_business_slug: slug }) : await supabase.rpc("get_public_booking_settings");
@@ -18,17 +21,18 @@ export async function fetchPublicBookingSettings(slug?: string): Promise<PublicB
 
 export function configuredPaymentMethods(settings: PublicBookingSettings) {
   return [
-    settings.nequi_number?.trim() ? { name: "Nequi", details: [settings.nequi_number], copy: settings.nequi_number.trim() } : null,
-    settings.daviplata_number?.trim() ? { name: "Daviplata", details: [settings.daviplata_number], copy: settings.daviplata_number.trim() } : null,
+    settings.nequi_number?.trim() ? { id: "nequi", name: "Nequi", details: [settings.nequi_number], copy: settings.nequi_number.trim() } : null,
+    settings.daviplata_number?.trim() ? { id: "daviplata", name: "Daviplata", details: [settings.daviplata_number], copy: settings.daviplata_number.trim() } : null,
+    settings.breb_key?.trim() ? { id: "breb", name: "Llave Bre-B", details: [settings.breb_key], copy: settings.breb_key.trim() } : null,
     settings.bank_name?.trim() && settings.account_number?.trim()
-      ? { name: settings.bank_name, details: [settings.account_type, settings.account_number, settings.account_holder].filter((value): value is string => Boolean(value?.trim())), copy: settings.account_number.trim() }
+      ? { id: "bank_transfer", name: settings.bank_name, details: [settings.account_type, settings.account_number, settings.account_holder].filter((value): value is string => Boolean(value?.trim())), copy: settings.account_number.trim() }
       : null,
   ].filter((method) => method !== null);
 }
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
-  return <Button type="button" variant="outline" size="sm" aria-label={`Copiar número de ${label}`} onClick={async () => {
+  return <Button type="button" variant="outline" size="sm" aria-label={`Copiar dato de ${label}`} onClick={async () => {
     try { await navigator.clipboard.writeText(value); setState("done"); } catch { setState("failed"); }
   }}>{state === "done" ? <Check /> : <Copy />}<span aria-live="polite">{state === "done" ? "Copiado" : state === "failed" ? "Copia manual" : "Copiar"}</span></Button>;
 }
