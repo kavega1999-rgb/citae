@@ -59,5 +59,6 @@ use the editor.
 - Client name and phone may be remembered in localStorage for prefill; reservation tokens never go there, into calendar links or into share links.
 
 
-## Brand compatibility
-- Rebrand visible copy to Agendo, preserving storage keys, event UIDs and service identifiers; why: keep saved reservations and integrations working.
+## Presentation
+- Preserve storage keys and UIDs on rebrands; why: saved access stays valid.
+- Business topics use optional tema URLs and existing save functions; why: simplify without changing operations.

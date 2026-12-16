@@ -1,5 +1,9 @@
 # Agendo visual redesign
 
+## Simpler business configuration
+- [x] Separate business topics, compact professional/service lists and expandable schedule controls without changing saving logic.
+- [x] Verify topic navigation, professional/service dialogs and weekly editor with simulated browser data at 390/1280 px; 80 tests pass, including preserving collapsed settings. Real signed-in saving remains untested: user-managed Supabase cannot mint a test session.
+
 ## Agendo rebrand
 - [x] Update visible branding, page metadata, installable app name and A-based icons; preserve business links and saved reservation access.
 - [x] Verify brand in desktop/mobile preview, registration page, app metadata and served icons; 79 tests pass and preview build OK. Physical-device installation remains untested.

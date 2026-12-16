@@ -14,10 +14,11 @@ const ZONES = ['America/Bogota', 'America/Mexico_City', 'America/Lima', 'America
 const txt = (v: FormDataEntryValue | null) => { const s = String(v ?? '').trim(); return s || null; };
 
 function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return <fieldset className="grid gap-4 border-t border-border py-6 md:grid-cols-[220px_minmax(0,1fr)]">
-    <div><legend className="font-display text-lg">{title}</legend>{hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}</div>
-    <div className="grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>
-  </fieldset>;
+  return <details open={title === "Datos generales"} className="mb-3 rounded-xl border border-border bg-card p-4 sm:p-5">
+    <summary className="cursor-pointer font-display text-base">{title}</summary>
+    {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+    <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>
+  </details>;
 }
 const Field = ({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) => <label className={`block text-sm ${wide ? 'sm:col-span-2' : ''}`}>{label}<div className="mt-2">{children}</div></label>;
 
@@ -35,7 +36,7 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
       account_number: deposit ? txt(f.get('account_number')) : row?.account_number ?? null, account_holder: deposit ? txt(f.get('account_holder')) : row?.account_holder ?? null,
     });
   }}>
-    <h2 className="font-display text-2xl">Configuración del negocio</h2>
+    <h2 className="mb-4 font-display text-2xl">Datos y reservas</h2>
     <Block title="Datos generales" hint="Así te ven tus clientes al reservar.">
       <Field label="Nombre del negocio" wide><Input name="business_name" required maxLength={150} defaultValue={row?.business_name ?? ''} /></Field>
       <Field label="WhatsApp del negocio (opcional)" wide><Input name="contact_whatsapp" type="tel" inputMode="tel" minLength={7} maxLength={30} pattern="[+0-9 ().\-]+" title="Solo números, espacios y el signo +" defaultValue={row?.contact_whatsapp ?? ''} placeholder="Ej.: 300 123 4567" /><span className="mt-1.5 block text-xs text-muted-foreground">Tus clientes verán un botón para escribirte desde la página de reservas.</span></Field>

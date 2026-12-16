@@ -23,8 +23,12 @@ export function pageHead(title: string, description: string) {
 
 export function Wordmark({ small = false }: { small?: boolean }) { return <span className={`font-display brand-wordmark inline-block leading-none ${small ? "text-lg text-foreground" : "text-[30px]"}`}>Agendo<span className="text-gold">.</span></span>; }
 
-export function AdminPage({ view = "Resumen" }: { view?: AdminView }) {
+export type BusinessTab = 'datos' | 'identidad' | 'profesionales' | 'horarios';
+const businessTopics = [{ label: 'Datos', key: 'datos' }, { label: 'Identidad', key: 'identidad' }, { label: 'Profesionales', key: 'profesionales' }, { label: 'Horarios', key: 'horarios' }] as const;
+
+export function AdminPage({ view = "Resumen", businessTab }: { view?: AdminView; businessTab?: string | undefined }) {
   const current = sectionOf(view);
+  const topic = businessTopics.find(t => t.key === businessTab)?.key ?? 'datos';
   return <div className="min-h-screen bg-background font-sans">
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-sidebar px-5 py-7 lg:flex">
       <Link to="/" aria-label="Agendo, inicio"><Wordmark /></Link>
@@ -36,8 +40,8 @@ export function AdminPage({ view = "Resumen" }: { view?: AdminView }) {
       <header className="flex h-14 items-center border-b border-border bg-card px-5 lg:hidden"><Link to="/" aria-label="Agendo, inicio"><Wordmark small /></Link></header>
       <main className="mx-auto max-w-[1280px] px-5 pb-28 pt-6 md:px-10 lg:pb-10 lg:pt-9">
         <div className="mb-6 min-w-0"><h1 className="font-display text-2xl leading-tight sm:text-3xl">{current.label}</h1><p className="mt-1 text-sm text-muted-foreground">{current.hint}</p></div>
-        {current.tabs.length > 1 && <nav aria-label={`Paneles de ${current.label}`} className="mb-6 grid rounded-xl border border-border bg-muted p-1" style={{ gridTemplateColumns: `repeat(${current.tabs.length}, minmax(0, 1fr))` }}>{current.tabs.map((t) => { const active = t.view === view; return <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined} className={`flex min-h-10 items-center justify-center truncate rounded-lg px-2 text-sm font-medium transition-colors ${active ? "bg-card text-primary" : "text-muted-foreground hover:text-foreground"}`}>{t.label}</Link>; })}</nav>}
-        <div className="admin-content"><AdminContent view={view} /></div>
+        {current.label === 'Negocio' ? <nav aria-label="Paneles de Negocio" className="mb-6 flex flex-wrap gap-2">{businessTopics.map(t => <Link key={t.key} to="/configuracion" search={{ tema: t.key }} aria-current={view === 'Configuración' && topic === t.key ? 'page' : undefined} className={`flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium ${view === 'Configuración' && topic === t.key ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-muted-foreground hover:text-foreground'}`}>{t.label}</Link>)}<Link to="/servicios" aria-current={view === 'Servicios' ? 'page' : undefined} className={`flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium ${view === 'Servicios' ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-muted-foreground hover:text-foreground'}`}>Servicios</Link></nav> : current.tabs.length > 1 && <nav aria-label={`Paneles de ${current.label}`} className="mb-6 grid rounded-xl border border-border bg-muted p-1" style={{ gridTemplateColumns: `repeat(${current.tabs.length}, minmax(0, 1fr))` }}>{current.tabs.map((t) => { const active = t.view === view; return <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined} className={`flex min-h-10 items-center justify-center truncate rounded-lg px-2 text-sm font-medium transition-colors ${active ? "bg-card text-primary" : "text-muted-foreground hover:text-foreground"}`}>{t.label}</Link>; })}</nav>}
+        <div className="admin-content"><AdminContent view={view} businessTab={topic} /></div>
         <footer className="mt-10 border-t border-border pt-5 text-[11px] text-muted-foreground">Agendo · Tu tiempo, mejor organizado.</footer>
       </main>
     </div>
