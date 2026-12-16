@@ -26,3 +26,13 @@ export function calendarEntry(event: { id: string; title: string; start: string;
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Agendo//Reservas//ES', 'BEGIN:VEVENT', `UID:${event.id}@citae`, `DTSTAMP:${stamp(event.start)}`, `DTSTART:${stamp(event.start)}`, `DTEND:${stamp(event.end)}`, `SUMMARY:${icsText(event.title)}`, ...(event.details ? [`DESCRIPTION:${icsText(event.details)}`] : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   return { google, ics };
 }
+
+/** Message a client sends the business after uploading the deposit proof; never includes access tokens or payment identifiers. */
+export function proofNoticeText(input: { clientName?: string; amount: number; startAt: string; timezone: string; services: string[] }) {
+  const amount = input.amount > 0 ? ` de $${new Intl.NumberFormat('es-CO').format(input.amount)}` : '';
+  const services = input.services.length ? ` de ${input.services.join(', ')}` : '';
+  const lines = [`Hola, acabo de enviar el comprobante del anticipo${amount} para mi cita${services} del ${formatBookingDate(input.startAt, input.timezone)}.`];
+  if (input.clientName?.trim()) lines.push(`Mi nombre es ${input.clientName.trim()}.`);
+  lines.push('Quedo pendiente de la confirmación de mi reserva.');
+  return lines.join('\n');
+}

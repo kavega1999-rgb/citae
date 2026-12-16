@@ -1,5 +1,9 @@
 # Agendo visual redesign
 
+## Deposit proof alerts
+- [x] Push alert to the owner when a client registers a deposit proof, opening Pagos; client button to notify the business by WhatsApp with a prefilled message; pending-proof count on Agenda, the Pagos tab and Inicio. 102 tests pass.
+- [ ] Verify the alert on a real owner device and a real proof upload: needs the published app, an owner with alerts enabled and a genuine booking.
+
 ## Independent professional and simpler forms
 - [x] Hide list-order inputs while preserving existing values.
 - [x] Automatically create one professional for independent businesses, assign services and use the business schedule; rolled-back SQL rules pass.

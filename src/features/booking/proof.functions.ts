@@ -15,6 +15,13 @@ export const registerProof = createServerFn({ method: 'POST' })
   const { data: result, error } = await supabaseAdmin.rpc('submit_payment_proof', { p_appointment_id: data.appointmentId, p_token: data.token, p_object_path: data.path });
   if (error) throw new Error(error.message);
   if (!result) throw new Error('No se pudo registrar el comprobante.');
+  // The proof is already registered: a failed owner alert must never fail the client's upload.
+  try {
+   const payment = typeof booking === 'object' && !Array.isArray(booking) ? booking['payment'] : null;
+   const amount = payment && typeof payment === 'object' && !Array.isArray(payment) ? Number(payment['amount'] ?? 0) : 0;
+   const { notifyProofReceived } = await import('@/features/notifications/push.server');
+   await notifyProofReceived(supabaseAdmin, data.appointmentId, Number.isFinite(amount) ? amount : 0);
+  } catch (e) { console.error('No se pudo avisar al negocio del comprobante', e); }
   return true;
  });
 export const prepareProofUpload = createServerFn({ method: 'POST' }).inputValidator(credentials).handler(async ({data}) => {

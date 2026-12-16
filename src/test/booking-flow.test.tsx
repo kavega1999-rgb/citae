@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BookingSteps } from '@/features/booking/booking-steps';
+import { BookingSteps, BookingResult } from '@/features/booking/booking-steps';
 import { proofExtension, localDate } from '@/features/booking/booking-utils';
 import { supabase } from '@/integrations/supabase/client';
 vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:vi.fn()}}));
@@ -15,6 +15,20 @@ const settings={business_name:'Test only',timezone:'America/Bogota',currency:'CO
 const slot={slot_start:'2026-11-12T14:00:00Z',slot_end:'2026-11-12T14:45:00Z',total_amount:25000,total_duration_minutes:45};
 function mockRpc(pros:unknown[],created?:unknown){vi.mocked(supabase.rpc).mockImplementation(((name:string)=>Promise.resolve({data:name==='get_public_professionals'?pros:name==='get_available_slots'?[slot]:[created],error:null})) as never);}
 describe('booking flow',()=>{
+ it('offers a WhatsApp notice to the business once the proof is under review, without the access token',async()=>{
+  const token='a'.repeat(64),created={appointment_id:'test-id',payment_id:'p',payment_amount:7500,total_amount:25000,payment_deadline_at:'2026-11-12T15:00:00Z',access_token:token};
+  localStorage.setItem('citae-client',JSON.stringify({name:'Test client',phone:'test-phone'}));
+  vi.mocked(supabase.rpc).mockImplementation((()=>Promise.resolve({data:{appointment_id:'test-id',status:'pending_verification',start_at:'2026-11-12T14:00:00Z',end_at:'2026-11-12T14:45:00Z',total_amount:25000,services:[{name:'Servicio de prueba'}],payment:{amount:7500,status:'under_review'}},error:null})) as never);
+  const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+  render(<QueryClientProvider client={client}><BookingResult created={created} settings={{...settings,contact_whatsapp:'3001234567'}} onNew={vi.fn()}/></QueryClientProvider>);
+  const link=await screen.findByRole('link',{name:'Avisar al negocio por WhatsApp'});
+  const href=decodeURIComponent(link.getAttribute('href')??'');
+  expect(href.startsWith('https://wa.me/573001234567?text=')).toBe(true);
+  expect(href).toContain('anticipo de $7.500 para mi cita de Servicio de prueba');
+  expect(href).toContain('Mi nombre es Test client.');
+  expect(href).not.toContain(token);
+  expect(screen.queryByRole('link',{name:'Escribir al negocio'})).toBeNull();
+ });
  it('books with the professional assigned to the chosen time when the client picks any available',async()=>{
   const created={appointment_id:'test-id',payment_id:'p',payment_amount:7500,total_amount:25000,payment_deadline_at:'2026-11-12T15:00:00Z',access_token:'a'.repeat(64)};
   const pros=[{id:'pro-1',full_name:'Profesional de prueba',specialty:null,photo_path:null,display_order:0},{id:'pro-2',full_name:'Otra persona',specialty:null,photo_path:null,display_order:1}];

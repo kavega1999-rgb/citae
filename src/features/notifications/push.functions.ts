@@ -40,18 +40,11 @@ export const notifyNewBooking = createServerFn({ method: 'POST' })
     // Only alert once, for freshly created bookings.
     if (!appt || Date.now() - Date.parse(appt.created_at) > 10 * 60_000) return false;
     const { data: settings } = await supabaseAdmin.from('business_settings').select('timezone').eq('business_id', appt.business_id).maybeSingle();
-    const { data: subs } = await supabaseAdmin.from('push_subscriptions').select('id, endpoint, p256dh, auth').eq('business_id', appt.business_id);
-    if (!subs?.length) return true;
     const { data: client } = await supabaseAdmin.from('clients').select('full_name').eq('id', appt.client_id).maybeSingle();
     const { data: lines } = await supabaseAdmin.from('appointment_services').select('service_name').eq('appointment_id', appt.id).order('display_order');
     const services = (lines ?? []).map(s => s.service_name);
     const msg = newBookingMessage({ clientName: client?.full_name ?? 'Un cliente', startAt: appt.start_at, timezone: settings?.timezone ?? 'America/Bogota', services });
-    const { buildPushPayload } = await import('@block65/webcrypto-web-push');
-    const vapid = { subject: 'mailto:notificaciones@citae.app', publicKey: process.env['VAPID_PUBLIC_KEY']!, privateKey: process.env['VAPID_PRIVATE_KEY']! };
-    await Promise.allSettled(subs.map(async s => {
-      const payload = await buildPushPayload({ data: JSON.stringify({ ...msg, tag: appt.id, url: '/reservas' }), options: { ttl: 86400, urgency: 'high' } }, { endpoint: s.endpoint, expirationTime: null, keys: { p256dh: s.p256dh, auth: s.auth } }, vapid);
-      const res = await fetch(s.endpoint, payload);
-      if (res.status === 404 || res.status === 410) await supabaseAdmin.from('push_subscriptions').delete().eq('id', s.id);
-    }));
+    const { sendBusinessPush } = await import('./push.server');
+    await sendBusinessPush(supabaseAdmin, appt.business_id, { ...msg, tag: appt.id, url: '/reservas' });
     return true;
   });
