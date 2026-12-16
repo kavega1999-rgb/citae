@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 export type SettingsValues = {
   business_name: string; timezone: string; currency: 'COP'; requires_deposit: boolean; deposit_percentage: number;
-  buffer_minutes: number; hold_minutes: number; cancellation_policy: string | null; contact_whatsapp: string | null; payment_instructions: string | null;
+  buffer_minutes: number; hold_minutes: number; cancellation_policy: string | null; allow_client_cancellation: boolean; cancellation_notice_hours: number; contact_whatsapp: string | null; payment_instructions: string | null;
   nequi_number: string | null; daviplata_number: string | null; bank_name: string | null; account_type: string | null; account_number: string | null; account_holder: string | null; breb_key: string | null;
 };
 /** Deposit channels the owner switches on; only the chosen ones ask for their details. */
@@ -29,6 +29,7 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
   const [deposit, setDeposit] = useState(row?.requires_deposit ?? true);
   const [picked, setPicked] = useState<Choice[]>(() => PAYMENT_CHOICES.map(c => c[0]).filter(c => Boolean((c === 'nequi' ? row?.nequi_number : c === 'daviplata' ? row?.daviplata_number : c === 'breb' ? row?.breb_key : row?.account_number)?.trim())));
   const [missing, setMissing] = useState(false);
+  const [selfCancel, setSelfCancel] = useState(row?.allow_client_cancellation ?? true);
   const has = (c: Choice) => picked.includes(c);
   return <form className="mt-8" onSubmit={e => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
@@ -39,6 +40,7 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
       business_name: String(f.get('business_name')).trim(), timezone: String(f.get('timezone')), currency: 'COP', requires_deposit: deposit,
       deposit_percentage: deposit ? Number(f.get('deposit_percentage')) : (row?.deposit_percentage ?? 30), hold_minutes: deposit ? Number(f.get('hold_minutes')) : (row?.hold_minutes ?? 60),
       buffer_minutes: Number(f.get('buffer_minutes')), contact_whatsapp: txt(f.get('contact_whatsapp')), cancellation_policy: txt(f.get('cancellation_policy')),
+      allow_client_cancellation: selfCancel, cancellation_notice_hours: selfCancel ? Number(f.get('cancellation_notice_hours')) : (row?.cancellation_notice_hours ?? 0),
       payment_instructions: deposit ? txt(f.get('payment_instructions')) : row?.payment_instructions ?? null,
       nequi_number: deposit ? pay('nequi', 'nequi_number') : row?.nequi_number ?? null, daviplata_number: deposit ? pay('daviplata', 'daviplata_number') : row?.daviplata_number ?? null,
       breb_key: deposit ? pay('breb', 'breb_key') : row?.breb_key ?? null,
@@ -55,7 +57,12 @@ export function BusinessSettingsForm({ row, busy, onSave }: { row: Row | null; b
     </Block>
     <Block title="Agenda" hint="Tiempo libre que se deja después de cada cita.">
       <Field label="Margen entre citas (minutos)"><Input name="buffer_minutes" type="number" min={0} required defaultValue={row?.buffer_minutes ?? 15} /></Field>
-      <Field label="Política de cancelación" wide><Textarea name="cancellation_policy" defaultValue={row?.cancellation_policy ?? ''} placeholder="Ej.: avisa con 24 horas de anticipación." /></Field>
+      <label className="flex items-center justify-between gap-4 rounded-md border border-border p-4 sm:col-span-2">
+        <span><span className="block text-sm font-medium">El cliente puede cancelar su cita</span><span className="block text-xs text-muted-foreground">{selfCancel ? 'Verá el botón «Cancelar cita» en su reserva y te llegará un aviso.' : 'Para cancelar tendrá que escribirte.'}</span></span>
+        <Switch checked={selfCancel} onCheckedChange={setSelfCancel} aria-label="El cliente puede cancelar su cita" />
+      </label>
+      {selfCancel && <Field label="Puede cancelar hasta"><select name="cancellation_notice_hours" defaultValue={String(row?.cancellation_notice_hours ?? 0)} className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">{[...new Set([0, 1, 2, 3, 6, 12, 24, 48, 72, row?.cancellation_notice_hours ?? 0])].sort((a, b) => a - b).map(h => <option key={h} value={h}>{h === 0 ? 'La hora de la cita' : h % 24 === 0 ? `${h / 24} día${h === 24 ? '' : 's'} antes` : `${h} hora${h === 1 ? '' : 's'} antes`}</option>)}</select></Field>}
+      <Field label="Política de cancelación (texto para el cliente)" wide><Textarea name="cancellation_policy" defaultValue={row?.cancellation_policy ?? ''} placeholder="Ej.: avisa con 24 horas de anticipación." /></Field>
     </Block>
     <Block title="Anticipo" hint="Pide un pago parcial para asegurar la cita.">
       <label className="flex items-center justify-between gap-4 rounded-md border border-border p-4 sm:col-span-2">

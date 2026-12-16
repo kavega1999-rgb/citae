@@ -11,7 +11,7 @@ const settings: PublicBookingSettings = {
   timezone: "America/Bogota", buffer_minutes: 15, hold_minutes: 60,
   nequi_number: "test-nequi", daviplata_number: null, bank_name: "Test bank",
   account_type: "Test type", account_number: "test-account", account_holder: "Test holder",
-  payment_instructions: "Test instructions", requires_deposit: true, cancellation_policy: "", contact_whatsapp: null, breb_key: null,
+  payment_instructions: "Test instructions", requires_deposit: true, cancellation_policy: "", contact_whatsapp: null, breb_key: null, allow_client_cancellation: true, cancellation_notice_hours: 0,
 };
 
 describe("public business settings", () => {

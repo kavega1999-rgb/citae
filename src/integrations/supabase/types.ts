@@ -349,11 +349,13 @@ export type Database = {
           account_holder: string | null
           account_number: string | null
           account_type: string | null
+          allow_client_cancellation: boolean
           bank_name: string | null
           breb_key: string | null
           buffer_minutes: number
           business_id: string
           business_name: string
+          cancellation_notice_hours: number
           cancellation_policy: string | null
           contact_whatsapp: string | null
           created_at: string
@@ -374,11 +376,13 @@ export type Database = {
           account_holder?: string | null
           account_number?: string | null
           account_type?: string | null
+          allow_client_cancellation?: boolean
           bank_name?: string | null
           breb_key?: string | null
           buffer_minutes?: number
           business_id?: string
           business_name?: string
+          cancellation_notice_hours?: number
           cancellation_policy?: string | null
           contact_whatsapp?: string | null
           created_at?: string
@@ -398,11 +402,13 @@ export type Database = {
           account_holder?: string | null
           account_number?: string | null
           account_type?: string | null
+          allow_client_cancellation?: boolean
           bank_name?: string | null
           breb_key?: string | null
           buffer_minutes?: number
           business_id?: string
           business_name?: string
+          cancellation_notice_hours?: number
           cancellation_policy?: string | null
           contact_whatsapp?: string | null
           created_at?: string
@@ -900,11 +906,7 @@ export type Database = {
         }[]
       }
       cancel_public_appointment: {
-        Args: {
-          p_appointment_id: string
-          p_min_notice_minutes?: number
-          p_token: string
-        }
+        Args: { p_appointment_id: string; p_token: string }
         Returns: boolean
       }
       create_my_business: {
@@ -1012,10 +1014,12 @@ export type Database = {
           account_holder: string
           account_number: string
           account_type: string
+          allow_client_cancellation: boolean
           bank_name: string
           breb_key: string
           buffer_minutes: number
           business_name: string
+          cancellation_notice_hours: number
           cancellation_policy: string
           contact_whatsapp: string
           currency: string

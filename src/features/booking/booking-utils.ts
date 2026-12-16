@@ -37,12 +37,19 @@ export function proofNoticeText(input: { clientName?: string; amount: number; st
   return lines.join('\n');
 }
 
-/** Minutes before the appointment until which a client may cancel on their own. */
-export const CANCEL_NOTICE_MINUTES = 0;
-/** A client may cancel a live booking (awaiting payment, under review or confirmed) until the deadline before it starts. */
-export function canClientCancel(status: string, startAt: string, now = Date.now()) {
+export type CancellationRule = { allow_client_cancellation?: boolean | null; cancellation_notice_hours?: number | null };
+/** A client may cancel a live booking only when the business allows it and its own notice (hours before the start) has not passed. */
+export function canClientCancel(status: string, startAt: string, rule: CancellationRule | null | undefined, now = Date.now()) {
   const start = Date.parse(startAt);
-  return ['pending_payment', 'pending_verification', 'confirmed'].includes(status) && !Number.isNaN(start) && start > now + CANCEL_NOTICE_MINUTES * 60_000;
+  if (rule?.allow_client_cancellation === false || Number.isNaN(start)) return false;
+  return ['pending_payment', 'pending_verification', 'confirmed'].includes(status) && start > now + Math.max(0, Number(rule?.cancellation_notice_hours ?? 0)) * 3_600_000;
+}
+/** The business's cancellation rule in the client's words. */
+export function cancellationRuleText(rule: CancellationRule | null | undefined) {
+  if (rule?.allow_client_cancellation === false) return 'Para cancelar esta cita, escríbele al negocio.';
+  const hours = Math.max(0, Number(rule?.cancellation_notice_hours ?? 0));
+  if (!hours) return 'Puedes cancelar hasta la hora de tu cita.';
+  return hours % 24 === 0 ? `Puedes cancelar hasta ${hours / 24} día${hours === 24 ? '' : 's'} antes de tu cita.` : `Puedes cancelar hasta ${hours} hora${hours === 1 ? '' : 's'} antes de tu cita.`;
 }
 /** What the client reads right after booking: whether the appointment is fully reserved or still waits for its deposit. */
 export function bookingHeadline(status: string) {

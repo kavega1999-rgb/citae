@@ -11,10 +11,30 @@ afterEach(()=>{cleanup();vi.clearAllMocks();localStorage.clear();});
 const dayButtons=()=>within(screen.getByRole('group',{name:'Fecha'})).getAllByRole('button').filter(b=>b.hasAttribute('aria-pressed')) as HTMLButtonElement[];
 const pickDay=async()=>{await waitFor(()=>expect(dayButtons().some(b=>!b.disabled)).toBe(true));const day=dayButtons().find(b=>!b.disabled);if(!day)throw new Error('no day');fireEvent.click(day);};
 const slotCalls=()=>vi.mocked(supabase.rpc).mock.calls.filter(([name])=>name==='get_available_slots');
-const settings={business_name:'Test only',timezone:'America/Bogota',currency:'COP',deposit_percentage:30,buffer_minutes:15,hold_minutes:60,payment_instructions:null,nequi_number:'test',daviplata_number:null,bank_name:null,account_type:null,account_number:null,account_holder:null,breb_key:null,requires_deposit:true,cancellation_policy:'',contact_whatsapp:null};
+const settings={business_name:'Test only',timezone:'America/Bogota',currency:'COP',deposit_percentage:30,buffer_minutes:15,hold_minutes:60,payment_instructions:null,nequi_number:'test',daviplata_number:null,bank_name:null,account_type:null,account_number:null,account_holder:null,breb_key:null,requires_deposit:true,cancellation_policy:'',contact_whatsapp:null,allow_client_cancellation:true,cancellation_notice_hours:0};
 const slot={slot_start:'2026-11-12T14:00:00Z',slot_end:'2026-11-12T14:45:00Z',total_amount:25000,total_duration_minutes:45};
 function mockRpc(pros:unknown[],created?:unknown){vi.mocked(supabase.rpc).mockImplementation(((name:string)=>Promise.resolve({data:name==='get_public_professionals'?pros:name==='get_available_slots'?[slot]:[created],error:null})) as never);}
 describe('booking flow',()=>{
+ it('lets the client cancel only within the business rule, using the reservation access',async()=>{
+  const {useServerFn}=await import('@tanstack/react-start');
+  const cancel=vi.fn(()=>Promise.resolve(true));
+  vi.mocked(useServerFn).mockReturnValue(cancel as never);
+  const token='b'.repeat(64),created={appointment_id:'test-id',payment_id:'p',payment_amount:0,total_amount:25000,payment_deadline_at:'',access_token:token};
+  const start=new Date(Date.now()+5*3600_000).toISOString();
+  vi.mocked(supabase.rpc).mockImplementation((()=>Promise.resolve({data:{appointment_id:'test-id',status:'confirmed',start_at:start,end_at:start,total_amount:25000,services:[{name:'Servicio de prueba'}],payment:null},error:null})) as never);
+  const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+  const view=render(<QueryClientProvider client={client}><BookingResult created={created} settings={{...settings,requires_deposit:false,cancellation_notice_hours:2}} onNew={vi.fn()}/></QueryClientProvider>);
+  expect(await screen.findByRole('heading',{name:'Reserva confirmada'})).toBeTruthy();
+  expect(screen.getByText('Puedes cancelar hasta 2 horas antes de tu cita.')).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Descargar comprobante en imagen'})).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Cancelar cita'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Sí, cancelar'}));
+  await waitFor(()=>expect(cancel).toHaveBeenCalledWith({data:{appointmentId:'test-id',token}}));
+  view.unmount();
+  render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><BookingResult created={created} settings={{...settings,requires_deposit:false,cancellation_notice_hours:24}} onNew={vi.fn()}/></QueryClientProvider>);
+  expect(await screen.findByText('Ya pasó el plazo para cancelar desde aquí. Escríbele al negocio.')).toBeTruthy();
+  expect(screen.queryByRole('button',{name:'Cancelar cita'})).toBeNull();
+ });
  it('offers a WhatsApp notice to the business once the proof is under review, without the access token',async()=>{
   const token='a'.repeat(64),created={appointment_id:'test-id',payment_id:'p',payment_amount:7500,total_amount:25000,payment_deadline_at:'2026-11-12T15:00:00Z',access_token:token};
   localStorage.setItem('citae-client',JSON.stringify({name:'Test client',phone:'test-phone'}));

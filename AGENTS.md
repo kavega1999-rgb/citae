@@ -56,6 +56,7 @@ use the editor.
 - The public calendar reads one get_available_slots query per visible day, sharing its cache key with the chosen day; never add a second query for the selected date (it refetches rejected days).
 - The admin shell groups its views into a few sections (bottom tab bar on phones, sidebar on desktop) with in-page tabs for the views of a section; add a view to an existing section in citae-shell rather than as a new top-level item; why: phone-first navigation the owner asked for.
 - Anything pinned to the bottom of an admin page on phones sits above the tab bar.
+- Clients cancel their own appointment only through a token-validated server function calling cancel_public_appointment (service-role only), which enforces the business's own cancellation rule from business_settings; why: the browser rule is only a hint.
 - Client name and phone may be remembered in localStorage for prefill; reservation tokens never go there, into calendar links or into share links.
 
 
