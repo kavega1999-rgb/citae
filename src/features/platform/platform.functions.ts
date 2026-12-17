@@ -54,8 +54,12 @@ export const deleteAccount = createServerFn({ method: 'POST' }).middleware([requ
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const removed = await supabaseAdmin.rpc('platform_delete_account_data', { p_actor: context.userId, p_user_id: data.user_id });
     if (removed.error) throw new Error(removed.error.message);
-    // Logos and photos of the deleted businesses; a leftover file never blocks the deletion.
-    for (const business of removed.data ?? []) {
+    const result = z.object({ businesses: z.array(z.string()).default([]), proofs: z.array(z.string()).default([]) }).catch({ businesses: [], proofs: [] }).parse(removed.data);
+    // Clients' deposit proofs of the deleted businesses; a leftover file never blocks the deletion.
+    try { for (let i = 0; i < result.proofs.length; i += 100) await supabaseAdmin.storage.from('payment-proofs').remove(result.proofs.slice(i, i + 100)); }
+    catch (e) { console.error('payment proof cleanup failed', e); }
+    // Logos and photos of the deleted businesses, under the same rule.
+    for (const business of result.businesses) {
       try {
         const media = supabaseAdmin.storage.from('business-media');
         const paths: string[] = [];

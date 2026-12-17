@@ -1266,7 +1266,7 @@ export type Database = {
       }
       platform_delete_account_data: {
         Args: { p_actor: string; p_user_id: string }
-        Returns: string[]
+        Returns: Json
       }
       platform_list_accounts: {
         Args: Record<PropertyKey, never>

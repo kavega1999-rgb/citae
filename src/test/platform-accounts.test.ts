@@ -4,7 +4,7 @@ vi.mock('@/integrations/supabase/auth-middleware', () => ({ requireSupabaseAuth:
 vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: {
   rpc: mock.rpc, auth: { admin: { deleteUser: mock.deleteUser, updateUserById: mock.updateUserById } },
   from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mock.otherAdmin }) }) }),
-  storage: { from: () => ({ list: mock.list, remove: mock.remove }) },
+  storage: { from: (bucket: string) => ({ list: mock.list, remove: (paths: string[]) => mock.remove(bucket, paths) }) },
 } }));
 vi.mock('@tanstack/react-start', () => {
   const builder = (schema?: { parse: (v: unknown) => unknown }) => ({
@@ -21,7 +21,7 @@ const target = '4f35c2ea-d77f-4de0-9054-fbffdcd8bd77', business = '313ab4f0-8e65
 beforeEach(() => {
   vi.resetAllMocks();
   mock.userRpc.mockResolvedValue({ data: true, error: null });
-  mock.rpc.mockResolvedValue({ data: [business], error: null });
+  mock.rpc.mockResolvedValue({ data: { businesses: [business], proofs: ['appointment-1/proof.png'] }, error: null });
   mock.list.mockResolvedValue({ data: [], error: null });
   mock.deleteUser.mockResolvedValue({ error: null });
   mock.updateUserById.mockResolvedValue({ error: null });
@@ -33,6 +33,15 @@ describe('platform owner manages accounts', () => {
     expect(await deleteAccount({ data: { user_id: target } })).toBe(true);
     expect(mock.rpc).toHaveBeenCalledWith('platform_delete_account_data', { p_actor: 'owner-1', p_user_id: target });
     expect(mock.deleteUser).toHaveBeenCalledWith(target);
+  });
+  it('removes the stored deposit proofs of the deleted businesses', async () => {
+    await deleteAccount({ data: { user_id: target } });
+    expect(mock.remove).toHaveBeenCalledWith('payment-proofs', ['appointment-1/proof.png']);
+  });
+  it('removes the logos and photos of the deleted businesses', async () => {
+    mock.list.mockResolvedValue({ data: [{ id: 'f1', name: 'logo.png' }], error: null });
+    await deleteAccount({ data: { user_id: target } });
+    expect(mock.remove).toHaveBeenCalledWith('business-media', [`${business}/logo.png`]);
   });
   it('deletes nothing for someone who is not the platform owner', async () => {
     mock.userRpc.mockResolvedValue({ data: false, error: null });
