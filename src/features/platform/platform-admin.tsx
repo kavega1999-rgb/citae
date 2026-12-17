@@ -11,6 +11,7 @@ import { SignOutButton } from '@/components/sign-out-button';
 import { supabase } from '@/integrations/supabase/client';
 import { whatsappPhone } from '@/features/admin/whatsapp-confirmation';
 import { PAID_DAYS, PLATFORM_FILTERS, TRIAL_DAYS, accessLabel, accessState, daysLeft, matchesFilter, ownerMessage, type PlatformFilter } from './access';
+import { AccountActions } from './account-actions';
 import { loadPlatform, setSupportWhatsapp, updateBusinessAccess } from './platform.functions';
 
 const errorText = (e: unknown) => e instanceof Error ? e.message : 'No se pudo completar la operación.';
@@ -84,7 +85,7 @@ export function PlatformAdmin() {
     })}</ul>
 
     <details className="mt-8 rounded-xl border border-border bg-card p-4"><summary className="cursor-pointer font-medium">Cuentas registradas · {accounts.length}</summary>
-      <ul className="mt-3 divide-y divide-border text-sm">{accounts.map(a => <li key={a.user_id} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"><span className="min-w-0"><span className="block truncate font-medium">{a.full_name ?? 'Sin nombre'}</span><span className="block truncate text-muted-foreground">{a.email}{a.phone ? <> · <a className="text-primary underline-offset-2 hover:underline" href={`https://wa.me/${whatsappPhone(a.phone) ?? ''}`} target="_blank" rel="noopener noreferrer">{a.phone}</a></> : null}</span></span><span className="text-muted-foreground">{Number(a.businesses)} negocio{Number(a.businesses) === 1 ? '' : 's'} · alta {day(a.created_at)} · último ingreso {day(a.last_sign_in_at)}</span></li>)}</ul>
+      <ul className="mt-3 divide-y divide-border text-sm">{accounts.map(a => <li key={a.user_id} className="grid gap-2 py-3"><span className="min-w-0"><span className="block truncate font-medium">{a.full_name ?? 'Sin nombre'}</span><span className="block truncate text-muted-foreground">{a.email}{a.phone ? <> · <a className="text-primary underline-offset-2 hover:underline" href={`https://wa.me/${whatsappPhone(a.phone) ?? ''}`} target="_blank" rel="noopener noreferrer">{a.phone}</a></> : null}</span></span><span className="text-muted-foreground">{Number(a.businesses)} negocio{Number(a.businesses) === 1 ? '' : 's'} · alta {day(a.created_at)} · último ingreso {day(a.last_sign_in_at)}</span>{a.user_id === session.data?.id ? <span className="text-xs text-muted-foreground">Tu cuenta</span> : <AccountActions userId={a.user_id} email={a.email} businesses={Number(a.businesses)} />}</li>)}</ul>
     </details>
     <p className="mt-10 text-[10px] text-muted-foreground">Hecho por KV</p>
   </>);

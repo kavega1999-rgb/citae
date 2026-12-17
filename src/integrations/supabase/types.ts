@@ -1265,7 +1265,7 @@ export type Database = {
         }[]
       }
       platform_delete_account_data: {
-        Args: { p_user_id: string }
+        Args: { p_actor: string; p_user_id: string }
         Returns: string[]
       }
       platform_list_accounts: {

@@ -45,3 +45,44 @@ export const setSupportWhatsapp = createServerFn({ method: 'POST' }).middleware(
     if (error) throw new Error(error.message);
     return true;
   });
+
+/** Deletes an account with the businesses it owns and all their data. Never the caller's own account or another platform owner. */
+export const deleteAccount = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ user_id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    await platformAdmin(context.supabase);
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const removed = await supabaseAdmin.rpc('platform_delete_account_data', { p_actor: context.userId, p_user_id: data.user_id });
+    if (removed.error) throw new Error(removed.error.message);
+    // Logos and photos of the deleted businesses; a leftover file never blocks the deletion.
+    for (const business of removed.data ?? []) {
+      try {
+        const media = supabaseAdmin.storage.from('business-media');
+        const paths: string[] = [];
+        for (const entry of (await media.list(business, { limit: 1000 })).data ?? []) {
+          if (entry.id) paths.push(`${business}/${entry.name}`);
+          else for (const inner of (await media.list(`${business}/${entry.name}`, { limit: 1000 })).data ?? []) paths.push(`${business}/${entry.name}/${inner.name}`);
+        }
+        if (paths.length) await media.remove(paths);
+      } catch (e) { console.error('business media cleanup failed', e); }
+    }
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.user_id);
+    if (error) { console.error('account deletion failed', error.message); throw new Error('Se borraron sus negocios, pero no la cuenta. Inténtalo de nuevo.'); }
+    return true;
+  });
+
+/** Sets a new password for an account that asked for help. Never for another platform owner. */
+export const setAccountPassword = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ user_id: z.string().uuid(), password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres.').max(72) }))
+  .handler(async ({ data, context }) => {
+    await platformAdmin(context.supabase);
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    if (data.user_id !== context.userId) {
+      const other = await supabaseAdmin.from('platform_admins').select('user_id').eq('user_id', data.user_id).maybeSingle();
+      if (other.error) throw new Error('No pudimos comprobar la cuenta. Inténtalo de nuevo.');
+      if (other.data) throw new Error('No se puede cambiar la contraseña de una cuenta administradora.');
+    }
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, { password: data.password });
+    if (error) { console.error('password change failed', error.message); throw new Error(error.code === 'weak_password' ? 'Elige una contraseña más segura: combina letras y números.' : 'No pudimos cambiar la contraseña. Inténtalo de nuevo.'); }
+    return true;
+  });

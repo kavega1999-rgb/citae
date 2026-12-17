@@ -1,5 +1,10 @@
 # Agendo visual redesign
 
+## Account control for the platform owner
+- [x] "Cerrar sesión" on every signed-in screen; control panel reachable without owning a business.
+- [x] Control panel: set a new password for an account; delete an account with its businesses and data after typing its email.
+- [ ] Verify with the platform owner's session: sign-out, opening the panel without a business, a password change and a deletion on a test account.
+
 ## One-step sign-up and password recovery
 - [x] Sign-up asks first name, last name, cell phone, email and password, with no email verification, and enters the panel directly.
 - [x] "¿Olvidaste tu contraseña?" on sign-in; /recuperar sends the link and sets the new password.
