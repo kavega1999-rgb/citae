@@ -859,6 +859,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          phone: string | null
           role: string
           updated_at: string
         }
@@ -868,6 +869,7 @@ export type Database = {
           created_at?: string
           full_name: string
           id: string
+          phone?: string | null
           role?: string
           updated_at?: string
         }
@@ -876,6 +878,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          phone?: string | null
           role?: string
           updated_at?: string
         }
@@ -976,6 +979,25 @@ export type Database = {
           },
         ]
       }
+      signup_attempts: {
+        Row: {
+          attempted_at: string
+          caller_hash: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string
+          caller_hash: string
+          id?: never
+        }
+        Update: {
+          attempted_at?: string
+          caller_hash?: string
+          id?: never
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           business_id: string
@@ -1017,6 +1039,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      allow_signup: { Args: { p_caller: string }; Returns: boolean }
       approve_payment: { Args: { p_payment_id: string }; Returns: boolean }
       booking_slots_internal: {
         Args: {
@@ -1247,7 +1270,9 @@ export type Database = {
           businesses: number
           created_at: string
           email: string
+          full_name: string
           last_sign_in_at: string
+          phone: string
           user_id: string
         }[]
       }

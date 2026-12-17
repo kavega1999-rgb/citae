@@ -1,5 +1,10 @@
 # Agendo visual redesign
 
+## One-step sign-up and password recovery
+- [x] Sign-up asks first name, last name, cell phone, email and password, with no email verification, and enters the panel directly.
+- [x] "¿Olvidaste tu contraseña?" on sign-in; /recuperar sends the link and sets the new password.
+- [ ] Verify a real reset email end to end: it needs /recuperar allowed as a redirect address in the Supabase project and a real inbox.
+
 ## Platform control, support, location and turn interval
 - [x] Turn interval in the whole-week schedule editor (business and each professional).
 - [x] Control panel at /superadmin for the platform owner only: accounts, businesses, trials of 15/20/30 days, paid time, block and reactivate, notes, WhatsApp to the owner.
