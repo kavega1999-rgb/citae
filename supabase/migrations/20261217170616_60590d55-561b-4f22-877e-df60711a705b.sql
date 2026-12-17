@@ -1,0 +1,1 @@
+ALTER TABLE public.business_settings ADD COLUMN confirmation_template text CHECK (confirmation_template IS NULL OR char_length(confirmation_template) <= 2000);

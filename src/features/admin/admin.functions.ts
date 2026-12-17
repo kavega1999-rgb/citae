@@ -73,6 +73,16 @@ export const reviewPayment = createServerFn({ method: 'POST' }).middleware([requ
  const result = data.approve ? await context.supabase.rpc('approve_payment',{p_payment_id:data.id}) : await context.supabase.rpc('reject_payment',{p_payment_id:data.id,p_rejection_reason:data.reason ?? ''});
  if(result.error) throw new Error(result.error.message); return result.data;
 });
+/** Saves the owner's own confirmation message for the active business; null goes back to the suggested one. */
+export const saveConfirmationTemplate = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ template: z.string().trim().min(1).max(2000).nullable() })).handler(async ({ data, context }) => {
+ await owner(context.supabase);
+ // RLS narrows the settings to the active business, as in loadAdmin.
+ const { data: row, error: readError } = await context.supabase.from('business_settings').select('id').limit(1).maybeSingle();
+ if (readError) throw new Error(readError.message);
+ if (!row) throw new Error('Guarda primero los datos de tu negocio.');
+ const { error } = await context.supabase.from('business_settings').update({ confirmation_template: data.template }).eq('id', row.id).select('id').single();
+ if (error) throw new Error(error.message); return true;
+});
 export const viewProof = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ path: text })).handler(async ({ data, context }) => {
  await owner(context.supabase); const { data: result, error } = await context.supabase.storage.from('payment-proofs').createSignedUrl(data.path,60); if(error) throw new Error(error.message); return result.signedUrl;
 });

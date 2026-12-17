@@ -443,6 +443,7 @@ export type Database = {
           business_name: string
           cancellation_notice_hours: number
           cancellation_policy: string | null
+          confirmation_template: string | null
           contact_whatsapp: string | null
           created_at: string
           currency: string
@@ -472,6 +473,7 @@ export type Database = {
           business_name?: string
           cancellation_notice_hours?: number
           cancellation_policy?: string | null
+          confirmation_template?: string | null
           contact_whatsapp?: string | null
           created_at?: string
           currency?: string
@@ -500,6 +502,7 @@ export type Database = {
           business_name?: string
           cancellation_notice_hours?: number
           cancellation_policy?: string | null
+          confirmation_template?: string | null
           contact_whatsapp?: string | null
           created_at?: string
           currency?: string
