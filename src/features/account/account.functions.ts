@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequestIP } from '@tanstack/react-start/server';
+import { getRequestHeader, getRequestIP } from '@tanstack/react-start/server';
 import { fullName, registrationSchema } from './registration';
 
 export type RegistrationResult = { ok: true } | { ok: false; error: string };
@@ -9,11 +9,19 @@ export type RegistrationResult = { ok: true } | { ok: false; error: string };
  * and saves the person's name and phone. Open to visitors, so the database limits how many
  * accounts one origin may create per hour.
  */
+/** The caller's address as the hosting edge reports it; the first forwarded entry is written by the visitor and cannot be trusted. */
+function callerAddress() {
+  const edge = getRequestHeader('cf-connecting-ip')?.trim();
+  if (edge) return edge;
+  const forwarded = getRequestHeader('x-forwarded-for')?.split(',').map(v => v.trim()).filter(Boolean) ?? [];
+  return forwarded[forwarded.length - 1] ?? getRequestIP() ?? '';
+}
+
 export const registerAccount = createServerFn({ method: 'POST' })
   .inputValidator(registrationSchema)
   .handler(async ({ data }): Promise<RegistrationResult> => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const allowed = await supabaseAdmin.rpc('allow_signup', { p_caller: getRequestIP({ xForwardedFor: true }) ?? '' });
+    const allowed = await supabaseAdmin.rpc('allow_signup', { p_caller: callerAddress() });
     if (allowed.error) { console.error('allow_signup failed', allowed.error.message); return { ok: false, error: 'No pudimos crear tu cuenta. Inténtalo de nuevo.' }; }
     if (!allowed.data) return { ok: false, error: 'Se crearon varias cuentas desde esta conexión. Inténtalo de nuevo en una hora.' };
 
