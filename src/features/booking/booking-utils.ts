@@ -62,11 +62,12 @@ export function bookingHeadline(status: string) {
 }
 const pesos = (n: number) => `$${new Intl.NumberFormat('es-CO').format(n)}`;
 /** Text of the downloadable booking receipt image; never includes access tokens or payment identifiers. */
-export function receiptContent(input: { businessName: string; status: string; startAt: string; timezone: string; clientName?: string; professionalName?: string; services: string[]; total: number; deposit: number; depositApproved: boolean }) {
+export function receiptContent(input: { businessName: string; status: string; startAt: string; timezone: string; clientName?: string; professionalName?: string; address?: string | null; services: string[]; total: number; deposit: number; depositApproved: boolean }) {
   const rows: [string, string][] = [];
   if (input.clientName?.trim()) rows.push(['Cliente', input.clientName.trim()]);
   rows.push(['Fecha y hora', formatBookingDate(input.startAt, input.timezone)]);
   if (input.professionalName) rows.push(['Con', input.professionalName]);
+  if (input.address?.trim()) rows.push(['Dirección', input.address.trim()]);
   if (input.services.length) rows.push(['Servicios', input.services.join(', ')]);
   rows.push(['Total', pesos(input.total)]);
   if (input.deposit > 0) {

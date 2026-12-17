@@ -48,6 +48,17 @@ export const WEEK_TEMPLATES = [
   { name: 'Lunes a sábado', hint: '9:00 a 19:00', days: [1, 2, 3, 4, 5, 6], opens_at: '09:00', closes_at: '19:00' },
   { name: 'Todos los días', hint: '9:00 a 18:00', days: [0, 1, 2, 3, 4, 5, 6], opens_at: '09:00', closes_at: '18:00' },
 ] as const;
+/** How often a turn starts, in minutes: the owner picks it to match how long each attention lasts. */
+export const INTERVAL_OPTIONS = [15, 20, 30, 45, 60, 90, 120] as const;
+export const DEFAULT_INTERVAL = 30;
+/** The quick choices plus the saved value when it is a different one. */
+export function intervalChoices(current?: number | null) {
+  return [...new Set<number>([...INTERVAL_OPTIONS, ...(current && current > 0 ? [current] : [])])].sort((a, b) => a - b);
+}
+export function intervalLabel(minutes: number) {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return !h ? `${m} minutos` : m ? `${h} h ${m} min` : h === 1 ? '1 hora' : `${h} horas`;
+}
 const hhmm = (v: string) => v.slice(0, 5);
 export function emptyWeek(): Week {
   return { days: Array.from({ length: 7 }, () => ({ open: false, opens_at: '09:00', closes_at: '18:00' })), pause: { on: false, from: '12:00', to: '13:00' } };

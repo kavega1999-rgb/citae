@@ -1,5 +1,13 @@
 # Agendo visual redesign
 
+## Platform control, support, location and turn interval
+- [x] Turn interval in the whole-week schedule editor (business and each professional).
+- [x] Control panel at /superadmin for the platform owner only: accounts, businesses, trials of 15/20/30 days, paid time, block and reactivate, notes, WhatsApp to the owner.
+- [x] Paused businesses: owner sees a renewal notice; booking link shows "Agenda en pausa" and the database refuses new bookings.
+- [x] Support by WhatsApp (3045738917, editable) from the owner panel and renewal notices.
+- [x] Business address and Google Maps link, with map and "Cómo llegar" on the booking page, receipt and WhatsApp confirmation.
+- [ ] Verify the signed-in control panel and the embedded map on the user's own preview: no owner session can be opened here and Google Maps does not load in the sandbox.
+
 ## Client "Mis citas" on the booking link
 - [x] Clients see upcoming and past appointments made from their device and open them to pay, cancel or download the receipt.
 - [ ] Verify with a real booking on the published app.

@@ -1,3 +1,5 @@
+import { directionsUrl } from '@/features/business/location';
+
 export type ConfirmationAppointment = {
   id: string;
   status: string;
@@ -8,7 +10,7 @@ export type ConfirmationAppointment = {
   appointment_services: { service_name: string }[];
 };
 export type ConfirmationPayment = { appointment_id: string; status: string; amount: number };
-export type ConfirmationSettings = { business_name: string; timezone: string; cancellation_policy: string | null };
+export type ConfirmationSettings = { business_name: string; timezone: string; cancellation_policy: string | null; address?: string | null; maps_url?: string | null };
 
 export function whatsappPhone(value: string): string | null {
   const trimmed = value.trim();
@@ -49,7 +51,10 @@ export function buildWhatsAppConfirmation(
   if (own.length > 0) lines.push(`Anticipo recibido: ${money(paid)}`, `Saldo a cancelar en el establecimiento: ${money(Math.max(0, appointment.total_amount - paid))}`);
   else lines.push('Pagas el total en el establecimiento.');
   if (settings.cancellation_policy?.trim()) lines.push('', `Política de cancelación: ${settings.cancellation_policy.trim()}`);
-  // There is no arrival-instructions field in the existing business schema.
-  // Do not reuse private notes or payment instructions as arrival instructions.
+  // Arrival details come only from the business address and its own map link, never from private notes or payment instructions.
+  const route = directionsUrl(settings.address, settings.maps_url);
+  if (route) lines.push('');
+  if (settings.address?.trim()) lines.push(`Dirección: ${settings.address.trim()}`);
+  if (route) lines.push(`Cómo llegar: ${route}`);
   return { url: `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`, reason: null };
 }

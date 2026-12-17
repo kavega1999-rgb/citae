@@ -3,8 +3,11 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { diffWeek } from '@/features/admin/scheduling-utils';
 
-type Db = { rpc: (name: 'current_business_id') => PromiseLike<{ data: string | null; error: { message: string } | null }> };
+type Db = { rpc: { (name: 'current_business_id'): PromiseLike<{ data: string | null; error: { message: string } | null }>; (name: 'is_admin'): PromiseLike<{ data: boolean | null; error: { message: string } | null }> } };
 async function businessId(db: Db) {
+  // is_admin is false while the business is expired or blocked, so a paused business cannot be edited.
+  const allowed = await db.rpc('is_admin');
+  if (allowed.error || !allowed.data) throw new Error('Acceso reservado al propietario del negocio.');
   const { data, error } = await db.rpc('current_business_id');
   if (error || !data) throw new Error('Acceso reservado al propietario del negocio.');
   return data;
@@ -79,14 +82,16 @@ export const saveProfessionalHour = createServerFn({ method: 'POST' }).middlewar
 
 /** Replaces a professional's weekly hours: new ranges are added before old ones are removed, so a failure never leaves the week empty. */
 export const setProfessionalWeek = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ professional_id: id, hours: z.array(z.object({ weekday: z.number().int().min(0).max(6), opens_at: time, closes_at: time }).refine(v => v.closes_at > v.opens_at, 'El cierre debe ser posterior a la apertura')).max(28) }))
+  .inputValidator(z.object({ professional_id: id, hours: z.array(z.object({ weekday: z.number().int().min(0).max(6), opens_at: time, closes_at: time }).refine(v => v.closes_at > v.opens_at, 'El cierre debe ser posterior a la apertura')).max(28), interval_minutes: z.number().int().min(5).max(480).optional() }))
   .handler(async ({ data, context }) => {
     await businessId(context.supabase);
     const db = context.supabase;
+    const every = data.interval_minutes === undefined ? {} : { interval_minutes: data.interval_minutes };
     const current = await db.from('professional_hours').select('id,weekday,opens_at,closes_at').eq('professional_id', data.professional_id).limit(200);
     if (current.error) throw new Error(current.error.message);
-    const { add, remove } = diffWeek(current.data ?? [], data.hours);
-    if (add.length) { const added = await db.from('professional_hours').insert(add.map(h => ({ ...h, professional_id: data.professional_id }))); if (added.error) throw new Error(added.error.message); }
+    const { add, keep, remove } = diffWeek(current.data ?? [], data.hours);
+    if (add.length) { const added = await db.from('professional_hours').insert(add.map(h => ({ ...h, ...every, professional_id: data.professional_id }))); if (added.error) throw new Error(added.error.message); }
+    if (keep.length && data.interval_minutes !== undefined) { const kept = await db.from('professional_hours').update({ interval_minutes: data.interval_minutes }).in('id', keep); if (kept.error) throw new Error(kept.error.message); }
     if (remove.length) { const removed = await db.from('professional_hours').delete().in('id', remove); if (removed.error) throw new Error(removed.error.message); }
     return true;
   });

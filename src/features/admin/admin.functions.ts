@@ -2,13 +2,14 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { diffWeek } from './scheduling-utils';
+import { MAPS_URL_PATTERN } from '@/features/business/location';
 
 const id = z.string().uuid();
 const text = z.string().trim().min(1);
 const optional = z.string().nullable().default(null);
 const service = z.object({ name: text, description: optional, price: z.number().int().nonnegative(), duration_minutes: z.number().int().positive(), display_order: z.number().int().nonnegative(), is_active: z.boolean() });
 const client = z.object({ full_name: text, phone: text.max(30), email: z.union([z.string().email(), z.literal(''), z.null()]).default(null), notes: optional });
-const settings = z.object({ business_name: text, timezone: text.refine(v => { try { new Intl.DateTimeFormat('es', { timeZone: v }); return true; } catch { return false; } }, 'Zona horaria inválida'), currency: z.literal('COP'), requires_deposit: z.boolean().default(true), deposit_percentage: z.number().min(0).max(100), buffer_minutes: z.number().int().nonnegative(), hold_minutes: z.number().int().positive(), cancellation_policy: optional, allow_client_cancellation: z.boolean().default(true), cancellation_notice_hours: z.number().int().min(0).max(720).default(0), contact_whatsapp: z.string().min(7).max(30).regex(/^[+0-9 ().-]+$/, 'WhatsApp inválido').nullable().default(null), payment_instructions: optional, nequi_number: optional, daviplata_number: optional, bank_name: optional, account_type: optional, account_number: optional, account_holder: optional, breb_key: z.string().trim().min(3).max(100).nullable().default(null) });
+const settings = z.object({ business_name: text, timezone: text.refine(v => { try { new Intl.DateTimeFormat('es', { timeZone: v }); return true; } catch { return false; } }, 'Zona horaria inválida'), currency: z.literal('COP'), requires_deposit: z.boolean().default(true), deposit_percentage: z.number().min(0).max(100), buffer_minutes: z.number().int().nonnegative(), hold_minutes: z.number().int().positive(), cancellation_policy: optional, allow_client_cancellation: z.boolean().default(true), cancellation_notice_hours: z.number().int().min(0).max(720).default(0), contact_whatsapp: z.string().min(7).max(30).regex(/^[+0-9 ().-]+$/, 'WhatsApp inválido').nullable().default(null), address: z.string().trim().min(3, 'Escribe la dirección completa.').max(200).nullable().default(null), maps_url: z.string().trim().max(500).regex(MAPS_URL_PATTERN, 'Pega un enlace de Google Maps.').nullable().default(null), payment_instructions: optional, nequi_number: optional, daviplata_number: optional, bank_name: optional, account_type: optional, account_number: optional, account_holder: optional, breb_key: z.string().trim().min(3).max(100).nullable().default(null) });
 const hours = z.object({ weekday: z.number().int().min(0).max(6), opens_at: text, closes_at: text, interval_minutes: z.number().int().positive(), slot_mode: z.enum(['interval','specific']), is_active: z.boolean() }).refine(v => v.closes_at > v.opens_at, 'El cierre debe ser posterior a la apertura');
 const block = z.object({ start_at: z.string().datetime({ offset: true }), end_at: z.string().datetime({ offset: true }), reason: optional, professional_id: id.nullable().default(null) }).refine(v => Date.parse(v.end_at) > Date.parse(v.start_at), 'El final debe ser posterior al inicio');
 export const editSchema = z.discriminatedUnion('table', [
@@ -76,14 +77,14 @@ export const viewProof = createServerFn({ method: 'POST' }).middleware([requireS
  await owner(context.supabase); const { data: result, error } = await context.supabase.storage.from('payment-proofs').createSignedUrl(data.path,60); if(error) throw new Error(error.message); return result.signedUrl;
 });
 /** Replaces the business base week: new ranges are added before old ones are removed, so a failure never leaves the week empty. */
-export const setBusinessWeek = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ hours: z.array(z.object({ weekday: z.number().int().min(0).max(6), opens_at: z.string().regex(/^\d{2}:\d{2}$/), closes_at: z.string().regex(/^\d{2}:\d{2}$/) }).refine(v => v.closes_at > v.opens_at, 'El cierre debe ser posterior a la apertura')).max(28) })).handler(async ({ data, context }) => {
+export const setBusinessWeek = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ hours: z.array(z.object({ weekday: z.number().int().min(0).max(6), opens_at: z.string().regex(/^\d{2}:\d{2}$/), closes_at: z.string().regex(/^\d{2}:\d{2}$/) }).refine(v => v.closes_at > v.opens_at, 'El cierre debe ser posterior a la apertura')).max(28), interval_minutes: z.number().int().min(5).max(480).optional() })).handler(async ({ data, context }) => {
  await owner(context.supabase); const db = context.supabase;
  const current = await db.from('business_hours').select('id,weekday,opens_at,closes_at,interval_minutes').limit(500);
  if (current.error) throw new Error(current.error.message);
  const { add, keep, remove } = diffWeek(current.data ?? [], data.hours);
- const interval_minutes = current.data?.[0]?.interval_minutes ?? 30;
+ const interval_minutes = data.interval_minutes ?? current.data?.[0]?.interval_minutes ?? 30;
  if (add.length) { const added = await db.from('business_hours').insert(add.map(h => ({ ...h, interval_minutes, slot_mode: 'interval', is_active: true }))); if (added.error) throw new Error(added.error.message); }
- if (keep.length) { const kept = await db.from('business_hours').update({ is_active: true }).in('id', keep); if (kept.error) throw new Error(kept.error.message); }
+ if (keep.length) { const kept = await db.from('business_hours').update({ is_active: true, interval_minutes }).in('id', keep); if (kept.error) throw new Error(kept.error.message); }
  if (remove.length) { const removed = await db.from('business_hours').delete().in('id', remove); if (removed.error) throw new Error(removed.error.message); }
  return true;
 });

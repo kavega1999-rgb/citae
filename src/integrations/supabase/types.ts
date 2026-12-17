@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_trials: {
+        Row: {
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       appointment_services: {
         Row: {
           appointment_id: string
@@ -276,6 +292,45 @@ export type Database = {
           },
         ]
       }
+      business_access: {
+        Row: {
+          blocked: boolean
+          business_id: string
+          created_at: string
+          expires_at: string | null
+          notes: string | null
+          plan: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked?: boolean
+          business_id: string
+          created_at?: string
+          expires_at?: string | null
+          notes?: string | null
+          plan?: string
+          updated_at?: string
+        }
+        Update: {
+          blocked?: boolean
+          business_id?: string
+          created_at?: string
+          expires_at?: string | null
+          notes?: string | null
+          plan?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_access_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_hour_slots: {
         Row: {
           business_hours_id: string
@@ -379,6 +434,7 @@ export type Database = {
           account_holder: string | null
           account_number: string | null
           account_type: string | null
+          address: string | null
           allow_client_cancellation: boolean
           bank_name: string | null
           breb_key: string | null
@@ -394,6 +450,7 @@ export type Database = {
           deposit_percentage: number
           hold_minutes: number
           id: string
+          maps_url: string | null
           nequi_number: string | null
           payment_instructions: string | null
           requires_deposit: boolean
@@ -406,6 +463,7 @@ export type Database = {
           account_holder?: string | null
           account_number?: string | null
           account_type?: string | null
+          address?: string | null
           allow_client_cancellation?: boolean
           bank_name?: string | null
           breb_key?: string | null
@@ -421,6 +479,7 @@ export type Database = {
           deposit_percentage?: number
           hold_minutes?: number
           id?: string
+          maps_url?: string | null
           nequi_number?: string | null
           payment_instructions?: string | null
           requires_deposit?: boolean
@@ -432,6 +491,7 @@ export type Database = {
           account_holder?: string | null
           account_number?: string | null
           account_type?: string | null
+          address?: string | null
           allow_client_cancellation?: boolean
           bank_name?: string | null
           breb_key?: string | null
@@ -447,6 +507,7 @@ export type Database = {
           deposit_percentage?: number
           hold_minutes?: number
           id?: string
+          maps_url?: string | null
           nequi_number?: string | null
           payment_instructions?: string | null
           requires_deposit?: boolean
@@ -627,12 +688,48 @@ export type Database = {
           },
         ]
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          id: boolean
+          support_whatsapp: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          support_whatsapp?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          support_whatsapp?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       professional_hours: {
         Row: {
           business_id: string
           closes_at: string
           created_at: string
           id: string
+          interval_minutes: number | null
           opens_at: string
           professional_id: string
           updated_at: string
@@ -644,6 +741,7 @@ export type Database = {
           closes_at: string
           created_at?: string
           id?: string
+          interval_minutes?: number | null
           opens_at: string
           professional_id: string
           updated_at?: string
@@ -654,6 +752,7 @@ export type Database = {
           closes_at?: string
           created_at?: string
           id?: string
+          interval_minutes?: number | null
           opens_at?: string
           professional_id?: string
           updated_at?: string
@@ -935,6 +1034,10 @@ export type Database = {
           total_duration_minutes: number
         }[]
       }
+      business_access_state: {
+        Args: { p_business_id: string }
+        Returns: string
+      }
       cancel_public_appointment: {
         Args: { p_appointment_id: string; p_token: string }
         Returns: boolean
@@ -1022,6 +1125,7 @@ export type Database = {
           total_duration_minutes: number
         }[]
       }
+      get_my_access: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_business: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1084,6 +1188,14 @@ export type Database = {
           weekday: number
         }[]
       }
+      get_public_business_info: {
+        Args: { p_business_slug?: string }
+        Returns: {
+          address: string
+          maps_url: string
+          paused: boolean
+        }[]
+      }
       get_public_professionals: {
         Args: { p_business_slug: string; p_service_ids?: string[] }
         Returns: {
@@ -1119,6 +1231,7 @@ export type Database = {
         }[]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_my_businesses: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1127,6 +1240,47 @@ export type Database = {
           name: string
           slug: string
         }[]
+      }
+      platform_list_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          businesses: number
+          created_at: string
+          email: string
+          last_sign_in_at: string
+          user_id: string
+        }[]
+      }
+      platform_list_businesses: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity: string
+          agenda_mode: string
+          appointments_month: number
+          appointments_total: number
+          blocked: boolean
+          business_id: string
+          contact_whatsapp: string
+          created_at: string
+          expires_at: string
+          name: string
+          notes: string
+          owner_email: string
+          owner_name: string
+          plan: string
+          slug: string
+          state: string
+        }[]
+      }
+      platform_set_support: { Args: { p_whatsapp: string }; Returns: boolean }
+      platform_update_access: {
+        Args: {
+          p_action: string
+          p_business_id: string
+          p_days?: number
+          p_notes?: string
+        }
+        Returns: boolean
       }
       reject_payment: {
         Args: { p_payment_id: string; p_rejection_reason: string }

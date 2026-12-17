@@ -18,6 +18,7 @@ import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as ReservasRouteImport } from './routes/reservas'
 import { Route as ServiciosRouteImport } from './routes/servicios'
+import { Route as SuperadminRouteImport } from './routes/superadmin'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const ServiciosRoute = ServiciosRouteImport.update({
   path: '/servicios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuperadminRoute = SuperadminRouteImport.update({
+  id: '/superadmin',
+  path: '/superadmin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AgendaSlugRoute = AgendaSlugRouteImport.update({
   id: '/agenda/$slug',
   path: '/agenda/$slug',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/registro': typeof RegistroRoute
   '/reservas': typeof ReservasRoute
   '/servicios': typeof ServiciosRoute
+  '/superadmin': typeof SuperadminRoute
   '/agenda/$slug': typeof AgendaSlugRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/registro': typeof RegistroRoute
   '/reservas': typeof ReservasRoute
   '/servicios': typeof ServiciosRoute
+  '/superadmin': typeof SuperadminRoute
   '/agenda/$slug': typeof AgendaSlugRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/registro': typeof RegistroRoute
   '/reservas': typeof ReservasRoute
   '/servicios': typeof ServiciosRoute
+  '/superadmin': typeof SuperadminRoute
   '/agenda/$slug': typeof AgendaSlugRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/reservas'
     | '/servicios'
+    | '/superadmin'
     | '/agenda/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/reservas'
     | '/servicios'
+    | '/superadmin'
     | '/agenda/$slug'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/reservas'
     | '/servicios'
+    | '/superadmin'
     | '/agenda/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   RegistroRoute: typeof RegistroRoute
   ReservasRoute: typeof ReservasRoute
   ServiciosRoute: typeof ServiciosRoute
+  SuperadminRoute: typeof SuperadminRoute
   AgendaSlugRoute: typeof AgendaSlugRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServiciosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/superadmin': {
+      id: '/superadmin'
+      path: '/superadmin'
+      fullPath: '/superadmin'
+      preLoaderRoute: typeof SuperadminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/agenda/$slug': {
       id: '/agenda/$slug'
       path: '/agenda/$slug'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegistroRoute: RegistroRoute,
   ReservasRoute: ReservasRoute,
   ServiciosRoute: ServiciosRoute,
+  SuperadminRoute: SuperadminRoute,
   AgendaSlugRoute: AgendaSlugRoute,
 }
 export const routeTree = rootRouteImport
