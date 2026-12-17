@@ -1119,6 +1119,10 @@ export type Database = {
       }
       current_business_id: { Args: Record<PropertyKey, never>; Returns: string }
       delete_my_business: { Args: { p_business_id: string }; Returns: boolean }
+      delete_owner_appointment: {
+        Args: { p_appointment_id: string }
+        Returns: boolean
+      }
       expire_pending_appointments: {
         Args: Record<PropertyKey, never>
         Returns: number

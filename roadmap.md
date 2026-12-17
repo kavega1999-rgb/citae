@@ -105,3 +105,7 @@
 - [ ] Verify live reservation creation and proof upload end-to-end: needs legitimate booking details and a real proof; no invented production records created.
 ## Buscar citas por número
 - [x] Pestaña «Buscar» en el enlace de reservas: consulta de solo lectura por número de WhatsApp, con límite de búsquedas.
+
+## Permanent appointment deletion
+- [ ] Owner-only permanent deletion with confirmation, associated payments/services and proof cleanup.
+- [ ] Verify deletion and isolation with tests; a real owner deletion awaits their session.

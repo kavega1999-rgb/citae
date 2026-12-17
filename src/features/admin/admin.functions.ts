@@ -61,6 +61,28 @@ export const saveAdmin = createServerFn({ method: 'POST' }).middleware([requireS
 export const deleteAdmin = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ table: z.enum(['business_hours','business_hour_slots','blocked_slots']), id })).handler(async ({ data, context }) => {
  await owner(context.supabase); const { error } = await context.supabase.from(data.table).delete().eq('id',data.id).select('id').single(); if(error) throw new Error(error.message); return true;
 });
+export const deleteAppointment = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id })).handler(async ({ data, context }) => {
+ await owner(context.supabase);
+ // The invoker RPC locks the appointment and deletes its dependent rows atomically under tenant RLS.
+ const { data: deleted, error } = await context.supabase.rpc('delete_owner_appointment', { p_appointment_id: data.id });
+ if (error || !deleted) throw new Error('No se pudo eliminar la cita. Revisa que pertenezca a tu negocio y vuelve a intentar.');
+ // Only after a successful owner-authorized deletion can the privileged client remove this reservation's files.
+ const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+ const bucket = supabaseAdmin.storage.from('payment-proofs');
+ try {
+  for (;;) {
+   const listed = await bucket.list(data.id, { limit: 100 });
+   if (listed.error) throw listed.error;
+   const files = listed.data ?? [];
+   if (!files.length) break;
+   const removed = await bucket.remove(files.map(file => `${data.id}/${file.name}`));
+   if (removed.error) throw removed.error;
+  }
+  return { proofsRemoved: true };
+ } catch {
+  return { proofsRemoved: false };
+ }
+});
 export const updateAppointment = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id, status: z.enum(['cancelled','completed','no_show']).optional(), admin_notes: z.string().optional(), cancellation_reason: z.string().optional() })).handler(async ({ data, context }) => {
  await owner(context.supabase); const { id: appointmentId, ...values } = data;
  const clean: {status?: string; admin_notes?: string; cancellation_reason?: string} = {};
