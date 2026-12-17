@@ -7,6 +7,7 @@ import { ArrowLeft, ExternalLink, Lock, LockOpen, MessageCircle, NotebookPen, Re
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Wordmark } from '@/components/citae-shell';
+import { SignOutButton } from '@/components/sign-out-button';
 import { supabase } from '@/integrations/supabase/client';
 import { whatsappPhone } from '@/features/admin/whatsapp-confirmation';
 import { PAID_DAYS, PLATFORM_FILTERS, TRIAL_DAYS, accessLabel, accessState, daysLeft, matchesFilter, ownerMessage, type PlatformFilter } from './access';
@@ -29,7 +30,7 @@ export function PlatformAdmin() {
     catch (e) { toast.error(errorText(e)); } finally { setBusy(false); }
   }
   const shell = (body: React.ReactNode) => <div className="min-h-screen bg-background font-sans">
-    <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-sm"><div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3"><Link to="/" aria-label="Agendo, inicio"><Wordmark small /></Link><Button asChild variant="ghost" size="sm"><Link to="/"><ArrowLeft />Mi negocio</Link></Button></div></header>
+    <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-sm"><div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-3"><Link to="/" aria-label="Agendo, inicio"><Wordmark small /></Link><div className="flex shrink-0 items-center gap-1"><Button asChild variant="ghost" size="sm"><Link to="/"><ArrowLeft />Mi negocio</Link></Button>{session.data && <SignOutButton variant="ghost" iconOnly />}</div></div></header>
     <main className="mx-auto max-w-5xl px-5 pb-16 pt-6">{body}</main>
   </div>;
   if (session.isLoading) return shell(<p role="status">Comprobando acceso…</p>);

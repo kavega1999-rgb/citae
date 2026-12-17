@@ -20,6 +20,9 @@ export function useSupport() {
   return { link: supportLink(access?.support_whatsapp, business?.name), admin: access?.is_platform_admin === true };
 }
 
+/** Whether the panel found a signed-in account on this device. */
+export function useSignedIn() { return !!useCached<{ id: string }>('admin-session'); }
+
 /** Warning in the last days of a trial or plan. */
 export function AccessBanner({ access, businessName }: { access: MyAccess; businessName: string }) {
   const notice = accessNotice(access);
