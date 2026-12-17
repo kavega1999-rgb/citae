@@ -1,0 +1,35 @@
+-- Removes everything an account owns before the account itself is deleted; returns the deleted business ids so their files can be removed.
+CREATE FUNCTION public.platform_delete_account_data(p_user_id uuid) RETURNS uuid[]
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $$
+DECLARE b uuid; removed uuid[] := '{}';
+BEGIN
+  IF NOT public.is_platform_admin() THEN RAISE EXCEPTION 'Acceso reservado.'; END IF;
+  IF p_user_id = (SELECT auth.uid()) THEN RAISE EXCEPTION 'No puedes eliminar tu propia cuenta.'; END IF;
+  IF EXISTS(SELECT 1 FROM public.platform_admins a WHERE a.user_id = p_user_id) THEN RAISE EXCEPTION 'No se puede eliminar una cuenta administradora.'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM auth.users u WHERE u.id = p_user_id) THEN RAISE EXCEPTION 'Cuenta no encontrada.'; END IF;
+  FOR b IN SELECT r.business_id FROM public.user_roles r WHERE r.user_id = p_user_id AND r.role = 'owner'
+    AND NOT EXISTS(SELECT 1 FROM public.user_roles o WHERE o.business_id = r.business_id AND o.user_id <> p_user_id AND o.role = 'owner')
+  LOOP
+    DELETE FROM public.payments WHERE business_id = b;
+    DELETE FROM public.appointment_services WHERE business_id = b;
+    DELETE FROM public.appointments WHERE business_id = b;
+    DELETE FROM public.clients WHERE business_id = b;
+    DELETE FROM public.professional_services WHERE business_id = b;
+    DELETE FROM public.professional_hours WHERE business_id = b;
+    DELETE FROM public.professionals WHERE business_id = b;
+    DELETE FROM public.services WHERE business_id = b;
+    DELETE FROM public.business_hour_slots WHERE business_id = b;
+    DELETE FROM public.business_hours WHERE business_id = b;
+    DELETE FROM public.blocked_slots WHERE business_id = b;
+    DELETE FROM public.business_settings WHERE business_id = b;
+    UPDATE public.profiles SET active_business_id = NULL WHERE active_business_id = b;
+    DELETE FROM public.user_roles WHERE business_id = b;
+    DELETE FROM public.businesses WHERE id = b;
+    removed := removed || b;
+  END LOOP;
+  DELETE FROM public.user_roles WHERE user_id = p_user_id;
+  DELETE FROM public.account_trials WHERE user_id = p_user_id;
+  RETURN removed;
+END $$;
+REVOKE EXECUTE ON FUNCTION public.platform_delete_account_data(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.platform_delete_account_data(uuid) TO authenticated, service_role;
