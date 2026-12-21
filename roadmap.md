@@ -107,5 +107,6 @@
 - [x] Pestaña «Buscar» en el enlace de reservas: consulta de solo lectura por número de WhatsApp, con límite de búsquedas.
 
 ## Permanent appointment deletion
-- [ ] Owner-only permanent deletion with confirmation, associated payments/services and proof cleanup.
-- [ ] Verify deletion and isolation with tests; a real owner deletion awaits their session.
+- [x] Owner-only permanent deletion with confirmation, associated payments/services and proof cleanup, accessible from Inicio, Reservas and Calendario.
+- [x] Confirmation, cancellation, rejected deletion and agenda refresh covered by tests; all 157 tests pass. Existing live RPC verifies active-business ownership and denies anonymous execution.
+- [ ] Verify a real deletion and proof cleanup in the signed-in panel: the external Supabase project cannot provide a managed owner session here.
