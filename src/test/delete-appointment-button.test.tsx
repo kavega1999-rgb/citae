@@ -18,14 +18,12 @@ function openDialog() {
 }
 
 describe('permanent appointment deletion', () => {
- it('requires ELIMINAR before deleting the selected appointment and refreshes the agenda', async () => {
+ it('deletes after button confirmation without requiring a typed word and refreshes the agenda', async () => {
   remove.mockResolvedValue({ proofsRemoved: true });
   const invalidate = openDialog();
   const confirm = screen.getByRole('button', { name: 'Eliminar definitivamente' });
-  expect(confirm).toBeDisabled();
-  fireEvent.click(confirm);
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(remove).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByRole('textbox', { name: 'Escribe ELIMINAR para confirmar' }), { target: { value: 'ELIMINAR' } });
   expect(confirm).toBeEnabled();
   fireEvent.click(confirm);
   await waitFor(() => expect(remove).toHaveBeenCalledTimes(1));
@@ -37,7 +35,6 @@ describe('permanent appointment deletion', () => {
  it('keeps the dialog open when the server rejects deletion', async () => {
   remove.mockRejectedValue(new Error('No se pudo eliminar la cita.'));
   const invalidate = openDialog();
-  fireEvent.change(screen.getByRole('textbox', { name: 'Escribe ELIMINAR para confirmar' }), { target: { value: 'ELIMINAR' } });
   fireEvent.click(screen.getByRole('button', { name: 'Eliminar definitivamente' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo eliminar la cita.');
   expect(screen.getByRole('dialog')).toBeVisible();
