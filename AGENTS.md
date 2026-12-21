@@ -65,3 +65,4 @@ use the editor.
 ## Presentation
 - Preserve storage keys and UIDs on rebrands; why: saved access stays valid.
 - Business topics use optional tema URLs and existing save functions; why: simplify without changing operations.
+- Public pages get logo and professional-photo URLs only from the signPublicMedia server function (current logo, active professionals); storage read on business-media is owner-only; why: no storage rule may grant reads without tying files to their owner.

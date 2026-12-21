@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { signPublicMedia } from './media.functions';
 
 export const MEDIA_BUCKET = 'business-media';
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const MEDIA_PATH = /^[0-9a-f-]{36}\/[a-z]+-[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 /** Readable text color (dark slate or white) for a hex background. */
 export function readableOn(hex: string) {
@@ -26,10 +28,15 @@ export function useMediaUrls(paths: string[]) {
   const query = useQuery({
     queryKey: ['business-media', clean], enabled: clean.length > 0, staleTime: 30 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(clean, 3600);
-      if (error) throw error;
-      const urls: Record<string, string> = {};
-      for (const d of data ?? []) if (d.path && d.signedUrl) urls[d.path] = d.signedUrl;
+      // Public images (current logo, active professionals) are signed by the server.
+      const known = clean.filter(p => MEDIA_PATH.test(p));
+      const urls: Record<string, string> = known.length ? await signPublicMedia({ data: { paths: known } }) : {};
+      // Anything else (an unsaved upload, an inactive professional) is readable only by the signed-in owner.
+      const rest = clean.filter(p => !urls[p]);
+      if (rest.length > 0 && (await supabase.auth.getSession()).data.session) {
+        const { data } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(rest, 3600);
+        for (const d of data ?? []) if (d.path && d.signedUrl) urls[d.path] = d.signedUrl;
+      }
       return urls;
     },
   });
