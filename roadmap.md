@@ -110,3 +110,8 @@
 - [x] Owner-only permanent deletion with confirmation, associated payments/services and proof cleanup, accessible from Inicio, Reservas and Calendario.
 - [x] Confirmation, cancellation, rejected deletion and agenda refresh covered by tests; all 157 tests pass. Existing live RPC verifies active-business ownership and denies anonymous execution.
 - [ ] Verify a real deletion and proof cleanup in the signed-in panel: the external Supabase project cannot provide a managed owner session here.
+
+## Simple owner dashboard
+- [x] Put clear daily cards first, highlight the next appointment and order the daily agenda with readable states; preserve all management actions.
+- [x] Check calculations and phone/desktop presentation with simulated data at 390/1280 px; date changes update daily totals and appointments. All 159 tests pass and build OK.
+- [ ] Verify with a real owner session; none is available in this external Supabase project.

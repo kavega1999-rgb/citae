@@ -2,6 +2,15 @@ export type OverviewAppointment = { id: string; client_id: string; start_at: str
 export type OverviewPro = { id: string; full_name: string };
 const ACTIVE = ['pending_payment', 'pending_verification', 'confirmed', 'completed'];
 
+/** Approved deposits for the selected day's appointments, not the full service price. */
+export function dailyOverview(rows: OverviewAppointment[], payments: { appointment_id: string; status: string; amount: number }[]) {
+  const ids = new Set(rows.map(a => a.id));
+  return {
+    appointments: rows.filter(a => ACTIVE.includes(a.status)).length,
+    deposits: payments.filter(p => ids.has(p.appointment_id) && p.status === 'approved').reduce((sum, p) => sum + Number(p.amount), 0),
+  };
+}
+
 /** Groups appointments by professional; unassigned ones go under "Sin profesional". */
 export function summarizeByProfessional(appointments: OverviewAppointment[], pros: OverviewPro[], now = Date.now()) {
   const groups = [...pros.map(p => ({ id: p.id, name: p.full_name })), { id: '', name: 'Sin profesional asignado' }].map(g => {
